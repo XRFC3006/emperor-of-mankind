@@ -99,6 +99,7 @@ const Show = (() => {
       draw() { tear(seg(.5, 3.6), .27); embers(50); if (t > 9.6) heartLight(.5, .46, .2, '#ffbf4a'); } },
     { sc: 'void', d: 5, end: 1, cam: [[0, 0, 1.1], [0, 0, 1.1]], dark: 1, bed: { n: 26, cut: 120, g: .06, wind: .01 }, lines: [], cues: [[.3, () => { slam('The Emperor of Mankind', 60, 'stay'); Sound.choir([38, 50, 57, 62], 5, .06); }]], draw() { lite(() => glow(W * .5, H * .42, H * (.4 + .02 * Math.sin(t * 2)), '#ffb84a', .5 * seg(0, 2))); } }
   ];
+  let reel = S, act = null;
   function gods(i) { state['g' + i] = .02; Sound.clash(.2); Sound.tone([98, 87, 73, 110][i], { d: 3, g: .14, type: 'sawtooth', lp: 500, a: .3 }); jolt(8); }
   function knock(n) { Sound.drum(1, 60); Sound.boom(.35); jolt(n); sparks(W * .5, H * .5, '#e0b0ff', 14, H * .4, .8); }
   function hitGold(last) { state.hit = t; state.n = (state.n || 0) + 1; Sound.clash(.34); jolt(last ? 28 : 15); blink(last ? .45 : .24, '#ffd0a0'); ring(W * .5, H * .44, '#ffb08a', H * .8, .9, .02); sparks(W * .5, H * .44, '#ffcf8a', 34, H * .8, 1); if (last) Sound.boom(.8); }
@@ -115,40 +116,43 @@ const Show = (() => {
   const el = (id, h) => { $(id).innerHTML = h; };
   const paint = s => { const w = Math.round(W * 1.24), h = Math.round(H * 1.24); for (const p of ['sky', 'mid', 'front']) { const c = $('#sh-' + p); Scenes.paint(c, s.sc, { w, h, plate: p, norift: s.norift || s.sc === 'fleet' }); } painted = s.sc + (s.norift || ''); };
   const enter = i => {
-    cur = clamp(i, 0, S.length - 1); const s = S[cur]; t = 0; cueAt = lineAt = 0; fx = []; state = {}; tint = null; dark = Math.max(.75, s.dark || 0); darkTo = s.dark ?? s.dim ?? 0; shake = 0; s.cues.sort((a, b) => a[0] - b[0]);
+    cur = clamp(i, 0, reel.length - 1); const s = reel[cur]; t = 0; cueAt = lineAt = 0; fx = []; state = {}; tint = null; dark = Math.max(.75, s.dark || 0); darkTo = s.dark ?? s.dim ?? 0; shake = 0; s.cues.sort((a, b) => a[0] - b[0]);
     if (painted !== s.sc + (s.norift || '')) paint(s); el('#sh-slam', ''); el('#sh-line', ''); const tt = $('#sh-title'); tt.textContent = s.title || ''; tt.className = ''; void tt.offsetWidth; tt.className = s.title ? 'on' : ''; Sound.bed(s.bed); if (s.title) Sound.whoosh(1.2, .12);
-    $('#show').classList.toggle('end', !!s.end); $('#sh-n').textContent = `${Math.min(cur + 1, S.length - 1)} of ${S.length - 1}`;
+    $('#show').classList.toggle('end', !!s.end); $('#sh-n').textContent = act ? '' : `${Math.min(cur + 1, reel.length - 1)} of ${reel.length - 1}`;
   };
   const step = dt => {
-    const s = S[cur]; t += dt; clock += dt;
+    const s = reel[cur]; t += dt; clock += dt;
     while (cueAt < s.cues.length && s.cues[cueAt][0] <= t) s.cues[cueAt++][1]();
     while (lineAt < s.lines.length && s.lines[lineAt][0] <= t) { const l = $('#sh-line'); l.innerHTML = `<span>${s.lines[lineAt++][1]}</span>`; }
     if (t > s.d && !s.end) enter(cur + 1);
   };
   const render = dt => {
-    const s = S[cur], p = ease(clamp(t / s.d)), [a, b] = s.cam, x = lerp(a[0], b[0], p), y = lerp(a[1], b[1], p), z = still ? 1.04 : lerp(a[2], b[2], p); shake *= .9 ** (dt * 60); if (shake < .2) shake = 0; const jx = R(-1, 1) * shake, jy = R(-1, 1) * shake;
+    const s = reel[cur], p = ease(clamp(t / s.d)), [a, b] = s.cam, v = s.view && !still ? s.view() : [0, 0, 1], x = lerp(a[0], b[0], p) + v[0], y = lerp(a[1], b[1], p) + v[1], z = still ? 1.04 : lerp(a[2], b[2], p) * v[2]; shake *= .9 ** (dt * 60); if (shake < .2) shake = 0; const jx = R(-1, 1) * shake, jy = R(-1, 1) * shake;
     [['sky', .35, .4], ['mid', .7, .75], ['front', 1.25, 1.35]].forEach(([n, m, k]) => { const v = still ? 1 : 1 + (z - 1) * k, up = s.march && n === 'front' && !still ? Math.abs(Math.sin(t * 6)) * -5 : 0; $('#sh-' + n).style.transform = `translate3d(${(x * W * m * (still ? 0 : 1) + jx * m).toFixed(1)}px,${(y * H * m * (still ? 0 : 1) + jy * m + up).toFixed(1)}px,0) scale(${v.toFixed(4)})`; });
     dark += (darkTo - dark) * Math.min(1, dt * 3.2); $('#sh-dark').style.opacity = dark.toFixed(3); flash *= .86 ** (dt * 60); $('#sh-flash').style.opacity = flash < .01 ? 0 : flash.toFixed(3);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (tint) { g.globalAlpha = tint[1]; g.fillStyle = tint[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } g.translate(jx * .8, jy * .8);
     const live = fx; fx = []; const run = back => { for (const f of live) if (!!f.back === back) { f.t += dt; const q = f.t / f.life; if (q >= 1) f.end?.(); else { f.draw(q, dt); fx.push(f); } } }; run(true); s.draw?.(dt); run(false);
-    $('#sh-bar').style.transform = `scaleX(${((cur + clamp(t / s.d)) / (S.length - 1)).toFixed(4)})`;
+    $('#sh-bar').style.transform = `scaleX(${((cur + clamp(t / s.d)) / Math.max(1, reel.length - 1)).toFixed(4)})`;
   };
   const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - prev) / 1000 || .016); prev = now; if (play) step(dt); render(play ? dt : 0); };
   const size = () => { W = innerWidth; H = innerHeight; const c = $('#sh-fx'); c.width = W; c.height = H; g = c.getContext('2d'); };
   const setPlay = v => { play = v; $('#sh-play').textContent = v ? 'Pause' : 'Play'; v ? Sound.resume() : Sound.pause(); };
   const begin = sound => { $('#sh-start').hidden = true; $('#show').classList.add('run'); if (Sound.init()) { Sound.set(sound); Sound.resume(); } knobs(); size(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
   const knobs = () => { $('#sh-snd').textContent = Sound.on ? 'Sound on' : 'Sound off'; $('#sh-snd').setAttribute('aria-pressed', Sound.on); $('#sh-soft').textContent = soft ? 'Soft light' : 'Full light'; $('#sh-soft').setAttribute('aria-pressed', soft); };
-  const open = () => { dlg = $('#show'); dlg.classList.remove('run', 'end'); $('#sh-start').hidden = false; dlg.showModal(); knobs(); };
-  const stop = () => { cancelAnimationFrame(raf); play = false; Sound.hush(.2); setTimeout(() => { if (!play) Sound.pause(); }, 400); };
+  const open = () => { dlg = $('#show'); reel = S; act = null; dlg.classList.remove('run', 'end', 'fight', 'over', 'choose'); $('#sh-start').hidden = false; dlg.showModal(); knobs(); };
+  /* one scene that somebody else directs: the arena */
+  const stage = (scene, a) => { dlg = $('#show'); reel = [scene]; act = a; painted = ''; dlg.classList.remove('end', 'over', 'choose'); dlg.classList.add('fight', 'run'); $('#sh-start').hidden = true; if (!dlg.open) dlg.showModal(); if (Sound.init()) Sound.resume(); size(); knobs(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
+  const stop = () => { act?.closed?.(); act = null; cancelAnimationFrame(raf); play = false; Sound.hush(.2); setTimeout(() => { if (!play) Sound.pause(); }, 400); };
   const wire = () => {
     dlg = $('#show'); $('#sh-loud').onclick = () => begin(true); $('#sh-quiet').onclick = () => begin(false); $('#sh-play').onclick = () => setPlay(!play); $('#sh-prev').onclick = () => { enter(t > 3 ? cur : cur - 1); setPlay(true); }; $('#sh-next').onclick = () => { enter(cur + 1); setPlay(true); };
     $('#sh-snd').onclick = () => { if (!Sound.ctx) Sound.init(); Sound.set(!Sound.on); knobs(); }; $('#sh-soft').onclick = () => { soft = !soft; knobs(); }; $('#sh-close').onclick = () => dlg.close(); $('#sh-again').onclick = () => { $('#show').classList.remove('end'); enter(0); setPlay(true); }; $('#sh-read').onclick = () => { dlg.close(); document.querySelector('[data-jump="0"]')?.click(); }; $('#sh-test').onclick = () => { dlg.close(); location.hash = 'test'; };
-    dlg.addEventListener('close', stop); dlg.addEventListener('keydown', e => { if (!dlg.classList.contains('run')) return; if (e.key === 'ArrowRight') $('#sh-next').click(); if (e.key === 'ArrowLeft') $('#sh-prev').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlay(!play); } if (e.key.toLowerCase() === 'm') $('#sh-snd').click(); });
-    addEventListener('resize', () => { if (dlg.open && dlg.classList.contains('run')) { size(); paint(S[cur]); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && dlg.open && play) setPlay(false); });
+    dlg.addEventListener('close', stop); dlg.addEventListener('keydown', e => { if (!dlg.classList.contains('run')) return; if (act) { if (act.key?.(e.key)) e.preventDefault(); } else if (e.key === 'ArrowRight') $('#sh-next').click(); else if (e.key === 'ArrowLeft') $('#sh-prev').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlay(!play); } if (e.key.toLowerCase() === 'm') $('#sh-snd').click(); });
+    addEventListener('resize', () => { if (dlg.open && dlg.classList.contains('run')) { size(); paint(reel[cur]); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && dlg.open && play) setPlay(false); });
     document.addEventListener('click', e => { if (e.target.closest('[data-show]')) open(); });
   };
   /* for tests: jump to a moment without waiting */
   const at = (i, sec) => { size(); enter(i); play = false; for (let x = 0; x < sec; x += .033) { step(.033); render(.033); } return cur; };
-  return { wire, open, at, S, length: S.length, seconds: S.reduce((a, s) => a + s.d, 0) };
+  const kit = { glow, lite, streak, pillar, jolt, blink, add, sparks, smoke, ring, blast, pod, beam, bolt, later, ship, shots, slam, tear, fires, embers, R, ease, clamp, lerp, still, say: h => { $('#sh-line').innerHTML = h ? `<span>${h}</span>` : ''; }, shade: v => { darkTo = v; }, get W() { return W; }, get H() { return H; }, get t() { return t; }, get g() { return g; }, get soft() { return soft; }, get s() { return state; } };
+  return { wire, open, at, S, kit, stage, run: sec => { play = false; for (let x = 0; x < sec; x += .033) { step(.033); render(.033); } }, length: S.length, seconds: S.reduce((a, s) => a + s.d, 0) };
 })();
 Show.wire();

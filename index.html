@@ -19,7 +19,7 @@
 <body>
 <div id="top"><div class="wrap"><a class="logo" href="#home">The Emperor of Mankind</a>
 <button id="open-find" type="button" aria-label="Search the site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span></button>
-<nav class="scroll" aria-label="Main"><a href="#home">Home</a><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#compare">Compare</a><a href="#theories">Theories</a><a class="t" href="#test">Take the test</a></nav></div></div>
+<nav class="scroll" aria-label="Main"><a href="#home">Home</a><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#compare">Compare</a><a href="#arena">Arena</a><a href="#theories">Theories</a><a class="t" href="#test">Take the test</a></nav></div></div>
 <main id="view"><h1 class="wrap" style="padding-block:20vh">The Emperor of Mankind</h1></main>
 <button id="back" type="button" hidden><b>Back</b><span></span></button>
 <footer><div class="wrap">
@@ -35,6 +35,9 @@
 <p id="sh-title"></p><p id="sh-line" aria-live="polite"></p>
 <div id="sh-start"><div><h2>The story of the Emperor</h2><p>Sixteen scenes, about four minutes. Turn the sound up and dim the lights.</p><p class="warn">There are flashes of light and loud moments. If flashing light is a problem for you, press “Soft light” first.</p><div class="btns"><button id="sh-loud" class="btn on" type="button">Play with sound</button><button id="sh-quiet" class="btn alt2" type="button">Play without sound</button></div></div></div>
 <div id="sh-end"><div class="btns"><button id="sh-read" class="btn on" type="button">Read the full story</button><button id="sh-test" class="btn alt2" type="button">Who would you be?</button><button id="sh-again" class="btn alt2" type="button">Play again</button></div></div>
+<div id="fg-hud"><div><b id="fg-an"></b><u><i id="fg-ah"></i></u></div><div><b id="fg-bn"></b><u><i id="fg-bh"></i></u></div></div>
+<div id="fg-pick" role="group" aria-label="Your move"><button type="button" data-mv="0"><b>1</b><span>Attack<small>beats his special move</small></span></button><button type="button" data-mv="1"><b>2</b><span>Guard<small>beats his attack</small></span></button><button type="button" data-mv="2"><b>3</b><span><em id="fg-gift"></em><small>beats his guard</small></span></button></div>
+<div id="fg-end" role="status"></div>
 <div class="sh-ctl"><button id="sh-prev" type="button">Back</button><button id="sh-play" type="button">Pause</button><button id="sh-next" type="button">Next</button><span id="sh-n"></span><button id="sh-snd" type="button">Sound on</button><button id="sh-soft" type="button">Full light</button><button id="sh-close" type="button">Close</button></div>
 <div class="sh-pr"><i id="sh-bar"></i></div></dialog>
 <script src="js/scenes.js"></script>
@@ -44,8 +47,12 @@
 <script src="data/people.js"></script>
 <script src="data/emperor.js"></script>
 <script src="data/words.js"></script>
+<script src="data/fights.js"></script>
+<script src="data/site.js"></script>
 <script src="data/test.js"></script>
 <script src="js/test.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/talk.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/show.js"></script>
