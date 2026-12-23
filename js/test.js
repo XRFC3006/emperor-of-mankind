@@ -5,10 +5,10 @@
 const Test = (() => {
   const KEYS = Object.keys(TT), Q = QUESTIONS.flat(), N = Q.length, SIZE = QUESTIONS[0].length;
   const parse = s => { const v = KEYS.map(() => 0); for (const w of s.split(' ').filter(Boolean)) v[KEYS.indexOf(w[0])] += +w.slice(1); return v; };
-  const two = q => !Array.isArray(q), opts = q => two(q) ? q.m : q.slice(1);
+  const two = q => !!q.m, pic = q => !!q.p, opts = q => q.m || q.o || q.slice(1);
   const OPT = Q.map(q => opts(q).map(o => parse(o[1])));
-  /* an answer is 0-3, or for most/least questions most * 4 + least */
-  const valid = (i, a) => Number.isInteger(a) && (two(Q[i]) ? a >= 0 && a < 16 && (a >> 2) !== (a & 3) : a >= 0 && a < 4);
+  /* an answer is 0-3 (0-5 for picture questions), or for most/least questions most * 4 + least */
+  const valid = (i, a) => Number.isInteger(a) && (two(Q[i]) ? a >= 0 && a < 16 && (a >> 2) !== (a & 3) : a >= 0 && a < OPT[i].length);
   const points = (i, a) => two(Q[i]) ? OPT[i][a >> 2].map((x, k) => x - OPT[i][a & 3][k]) : OPT[i][a];
   const mean = T => KEYS.map((_, k) => T.reduce((a, t) => a + t[k], 0) / T.length);
   const raw = TYPES.map(t => parse(t.v)), mid = mean(raw), VEC = raw.map(v => { const c = v.map((x, k) => x - mid[k] * .8), l = Math.hypot(...c); return c.map(x => x / l); });
@@ -33,5 +33,5 @@ const Test = (() => {
   };
   /* how often does the same character win if the questions are drawn again at random? */
   const steady = ans => { crowd(); const top = score(ans).rank[0].t, r = maker(77), P = ans.map((a, i) => points(i, a)); let n = 0; for (let b = 0; b < 300; b++) { const v = KEYS.map(() => 0); for (let i = 0; i < N; i++) add(v, P[Math.floor(r() * N)]); const f = fit(cos(z(v))); if (TYPES[f.indexOf(Math.max(...f))] === top) n++; } return Math.round(n / 3); };
-  return { N, SIZE, Q, two, opts, valid, score, steady, KEYS, OPT, person, answer, VEC };
+  return { N, SIZE, Q, two, pic, opts, valid, score, steady, KEYS, OPT, person, answer, VEC };
 })();

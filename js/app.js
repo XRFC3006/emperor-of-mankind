@@ -260,17 +260,19 @@
   try { localStorage.removeItem('emperor-test'); load(JSON.parse(localStorage.getItem('emperor-test-2'))); } catch {}
   /* questions inside a part and the answers of each question come in a different order for everybody */
   const mixed = (n, s) => { const a = [...Array(n).keys()]; s = (s * 48271 + 11) % 2147483647 || 7; for (let i = n - 1; i > 0; i--) { s = s * 48271 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const real = i => { const k = Math.floor(i / Test.SIZE); return k * Test.SIZE + mixed(Test.SIZE, quiz.seed + k * 31)[i % Test.SIZE]; };
+  /* the picture questions stand at fixed places in each part, so that they never come right after each other */
+  const real = i => { const k = Math.floor(i / Test.SIZE), P = Test.Q.slice(k * Test.SIZE, (k + 1) * Test.SIZE).map((q, j) => Test.pic(q) ? j : -1).filter(j => j >= 0), T = mixed(Test.SIZE - P.length, quiz.seed + k * 31); if (quiz.seed + k & 1) P.reverse(); P.forEach((j, n) => T.splice(2 + n * 8, 0, j)); return k * Test.SIZE + T[i % Test.SIZE]; };
   const ask = quiet => {
-    const box = $('#quiz'), i = quiz.i, id = real(i), k = Math.floor(i / Test.SIZE), part = PARTS[k], q = Test.Q[id], two = Test.two(q), O = Test.opts(q), ord = mixed(4, quiz.seed + id * 97), old = quiz.a[id]; look('#0a0708', '#ffd9a0');
+    const box = $('#quiz'), i = quiz.i, id = real(i), k = Math.floor(i / Test.SIZE), part = PARTS[k], q = Test.Q[id], two = Test.two(q), O = Test.opts(q), P = Test.pic(q), ord = mixed(O.length, quiz.seed + id * 97), old = quiz.a[id]; look('#0a0708', '#ffd9a0');
     if (box.dataset.k !== String(k)) { box.dataset.k = k; box.innerHTML = `<section class="sc quiz">${pic(part.sc)}<canvas class="fx" data-fx="${SCENES[part.sc].fx}" aria-hidden="true"></canvas><div class="wrap"></div></section>`; paintAll(box); }
-    const head = !two ? q[0] : quiz.most == null ? 'Which of these is most like you?' : 'And which is least like you?', hint = two && quiz.most == null ? '<p class="part">Two steps. First the one that fits best, then the one that fits least.</p>' : '';
-    $('.wrap', box).innerHTML = `<div class="prog"><span>${part.t}</span><u><i style="width:${i / Test.N * 100}%"></i></u><span>${i + 1} of ${Test.N}</span></div>${i % Test.SIZE ? '' : `<p class="lead part">${part.p}</p>`}<h1 tabindex="-1">${head}</h1>${hint}<div class="opts">${map(ord, (o, p) => { const used = two && quiz.most === o; return `<button type="button" data-o="${p}"${used ? ' disabled class="top"' : old != null && (two ? quiz.most != null && (old & 3) === o || quiz.most == null && (old >> 2) === o : old === o) ? ' class="was"' : ''}><b>${used ? '+' : p + 1}</b>${O[o][0]}</button>`; })}</div><div class="btns"><button class="btn" type="button" data-quiz="back"${i || quiz.most != null ? '' : ' disabled'}>Back</button><button class="btn" type="button" data-quiz="stop">Stop and continue later</button></div>`;
-    if (!quiet) $('h1', box).focus({ preventScroll: true });
+    const head = P ? q.p : !two ? q[0] : quiz.most == null ? 'Which of these is most like you?' : 'And which is least like you?', hint = two && quiz.most == null ? '<p class="part">Two steps. First the one that fits best, then the one that fits least.</p>' : '';
+    $('.wrap', box).innerHTML = `<div class="prog"><span>${part.t}</span><u><i style="width:${i / Test.N * 100}%"></i></u><span>${i + 1} of ${Test.N}</span></div>${i % Test.SIZE ? '' : `<p class="lead part">${part.p}</p>`}<h1 tabindex="-1">${head}</h1>${hint}<div class="opts${P ? ' pics' : ''}">${map(ord, (o, p) => { const used = two && quiz.most === o; return `<button type="button" data-o="${p}"${used ? ' disabled class="top"' : old != null && (two ? quiz.most != null && (old & 3) === o || quiz.most == null && (old >> 2) === o : old === o) ? ' class="was"' : ''}>${P ? (O[o][2].sc ? pic(O[o][2].sc) : `<svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="h${ord.indexOf(o)}">${ART[O[o][2].i]}</svg>`) + `<span><b>${p + 1}</b>${O[o][0]}</span>` : `<b>${used ? '+' : p + 1}</b>${O[o][0]}`}</button>`; })}</div>${P ? ART.defs : ''}<div class="btns"><button class="btn" type="button" data-quiz="back"${i || quiz.most != null ? '' : ' disabled'}>Back</button><button class="btn" type="button" data-quiz="stop">Stop and continue later</button></div>`;
+    if (P) $$('.pics canvas', box).forEach((c, n) => setTimeout(() => c.isConnected && brush(c), 30 + n * 45));
+    if (!quiet) { if (P) scrollTo(0, 0); $('h1', box).focus({ preventScroll: true }); }
   };
   let lock = false;
   const pick = p => {
-    if (lock) return; const id = real(quiz.i), q = Test.Q[id], o = mixed(4, quiz.seed + id * 97)[p], b = $(`[data-o="${p}"]`); if (!b || b.disabled) return; lock = true; b.classList.add('now');
+    if (lock) return; const id = real(quiz.i), q = Test.Q[id], o = mixed(Test.opts(q).length, quiz.seed + id * 97)[p], b = $(`[data-o="${p}"]`); if (!b || b.disabled) return; lock = true; b.classList.add('now');
     setTimeout(() => { lock = false; if (!quiz.run) return;
       if (Test.two(q)) { if (quiz.most == null) { quiz.most = o; return ask(); } quiz.a[id] = quiz.most * 4 + o; quiz.most = null; } else quiz.a[id] = o;
       if (quiz.i < Test.N - 1) { quiz.i++; keep(); ask(); } else { keep(); quiz.run = false; quiz.i = 0; last = null; location.hash = 'you-' + Test.score(quiz.a).rank[0].t.id; } }, still ? 0 : 240);
@@ -285,7 +287,7 @@
     quiz.most = null; if (w === 'go' && quiz.a.every(x => x == null)) quiz.seed = 1 + Math.floor(Math.random() * 2e6);
     quiz.run = w !== 'stop'; keep(); last = null; location.hash === '#test' ? route() : location.hash = 'test'; if (!quiz.run) scrollTo(0, 0);
   });
-  document.addEventListener('keydown', e => { if ($('.quiz') && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) pick(e.key - 1); });
+  document.addEventListener('keydown', e => { if ($('.quiz') && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-6]$/.test(e.key)) pick(e.key - 1); });
 
   /* going back: every visit remembers how far you had scrolled, what the page was called and which link you pressed */
   let last = null, here = null, seen = {};
