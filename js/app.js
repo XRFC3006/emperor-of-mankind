@@ -15,9 +15,16 @@
   const events = Object.entries(STORY).flatMap(([act, a]) => a.map(e => ({ ...e, act }))).sort((a, b) => a.y - b.y);
   const inEvent = (e, n) => e.l !== 'all' && e.l.includes(+n);
   const look = (bg, ac, lc) => { document.body.style.setProperty('--lc', lc || `color-mix(in srgb,${ac} 40%,${bg})`); document.body.style.setProperty('--bg', bg); document.body.style.setProperty('--ac', ac); };
-  const PLAIN = ['#0c0909', '#ffc98a'];
+  const DARK = ['#0c0909', '#ffc98a'];
 
   const wall = to => `<div class="wall">${map(LEGIONS, l => { const p = P(l.n), a = p ? p.name : 'Erased', b = p ? l.name : 'No name, no record', son = to === 'primarch'; return `<a class="slab${p ? '' : ' x'}" href="#${p ? to : 'legion'}-${l.n}" style="--k:${l.c};--f:${light(l.c) ? '#14100c' : '#fff8ec'}"><i>${l.r}</i><span><b>${son ? a : l.name}</b><small>${son ? b : p ? p.name : b}</small><small>${son && p ? p.st : sideOf(l)}</small></span></a>`; })}</div>`;
+
+  const slugify = x => x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  events.forEach(e => e.id = slugify(e.t));
+  const forms = WORDS.flatMap(w => w.m.map(m => [m, w])).sort((a, b) => b[0].length - a[0].length), wordRx = new RegExp('(^|[^\\w>])(' + forms.map(f => f[0]).join('|') + ')(?![\\w])', 'g');
+  /* explain each hard word the first time it appears in a text */
+  const gloss = (txt, used = new Set()) => txt.replace(wordRx, (all, pre, m) => { const w = forms.find(f => f[0] === m)[1]; if (used.has(w.id)) return all; used.add(w.id); return `${pre}<button type="button" class="g" data-g="${w.id}">${m}</button>`; });
+  const plainYear = w => { const m = w.match(/^(About |Early |Mid |Late )?(?:\d+ (?:Secundus, )?)?(?:\d{3}\.)?(\d{3})(?: to (?:\d{3}\.)?(\d{3}))?\.M(\d\d)/); if (!m) return ''; const b = (+m[4] - 1) * 1000, f = n => (b + +n).toLocaleString('en-US'); return `${m[1] ? 'about ' : ''}the year ${f(m[2])}${m[3] && m[3] !== m[2] ? ` to ${f(m[3])}` : ''}`; };
 
   const pages = {
     home() {
@@ -27,14 +34,14 @@
       return hero('throne', `<p class="kick">An unofficial Warhammer 40,000 fan history</p><h1 tabindex="-1">The Emperor of Mankind</h1><p class="lead">He was born by a river in a village without a name. He became the master of a million worlds. He made twenty sons, and the one he loved most killed him. He is still sitting on his throne.</p><div class="btns"><button class="btn on" type="button" data-jump="0">Read his history</button><button class="btn" data-film="0" type="button">Play the story</button><a class="btn" href="#test">Who would you be?</a></div>`)
         + `<div class="figs">${map(EMPEROR.figures, f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`)}</div>`
         + `<div class="toc"><div class="wrap scroll">${map(CHAPTERS, (c, k) => `<button type="button" data-jump="${k}"><small>${c.w}</small>${c.t}</button>`)}</div></div>`
-        + map(CHAPTERS, (c, k) => `<section class="sc chap${k % 2 ? ' r' : ''}" id="ch-${k}">${pic(c.sc)}<canvas class="fx" data-fx="${SCENES[c.sc].fx || 'dust'}" aria-hidden="true"></canvas><div class="wrap"><div class="tx"><p class="kick">${c.w}</p><h2>${c.t}</h2>${map(c.p, p => `<p>${p}</p>`)}<div class="chips">${c.l.length > 9 ? '<a href="#primarchs" style="--k:#fff"><i></i>All the Primarchs</a>' : map(c.l, pLink)}${map(c.see, s => `<a href="#${s}" style="--k:${who(s).ac}"><i></i>${who(s).name}</a>`)}</div></div></div></section>`)
+        + map(CHAPTERS, (c, k) => `<section class="sc chap${k % 2 ? ' r' : ''}" id="ch-${k}">${pic(c.sc)}<canvas class="fx" data-fx="${SCENES[c.sc].fx || 'dust'}" aria-hidden="true"></canvas><div class="wrap"><div class="tx"><p class="kick">${c.w}</p><h2>${c.t}</h2>${(u => map(c.p, p => `<p>${gloss(p, u)}</p>`))(new Set())}<div class="chips">${c.l.length > 9 ? '<a href="#primarchs" style="--k:#fff"><i></i>All the Primarchs</a>' : map(c.l, pLink)}${map(c.see, s => `<a href="#${s}" style="--k:${who(s).ac}"><i></i>${who(s).name}</a>`)}</div></div></div></section>`)
         + `<section class="band"><div class="wrap"><h2>His twenty sons</h2><p class="lead" style="max-width:38em;margin-bottom:28px">Each of them got a number, an army and a different piece of him. Press a number to meet the son.</p></div>${wall('primarch')}</section>`
         + `<section class="sc hero short ask">${pic('caliban')}<canvas class="fx" data-fx="dust" aria-hidden="true"></canvas><div class="wrap"><h2>Who would you be in his world?</h2><p class="lead">${Test.N} questions, about fifteen minutes, and no obvious answers. You could be a Primarch, a saint, a traitor, or the old man who runs everything.</p><div class="btns"><a class="btn on" href="#test">Take the test</a></div></div></section>`
         + `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>Beside him and against him</h2></div><div class="folk" style="margin-top:26px">${map(['malcador', 'valdor', 'custodes', 'ollanius', 'erda', 'keeler', 'erebus', 'abaddon'], (id, k) => `<a class="door sc" href="#${id}">${pic(who(id).sc).replace('data-sc', `data-seed="${k + 3}" data-sc`)}<span><b>${who(id).name}</b><small>${who(id).t}</small></span></a>`)}</div></section>`
         + `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>Everything else</h2></div><div class="doors" style="margin-top:26px">${door('emperor', 'gate', 'The Emperor, up close', 'His names, powers, plan and mistakes. Was he right?', 1)}${door('chronicle', 'istvaan5', 'The chronicle', `${count} events in strict order. Play the ${films} biggest, or read them all.`, 1)}${door('legions', 'ullanor', 'The twenty Legions', 'Fleets, captains, war cries, history.')}${door('compare', 'nuceria2', 'Compare two sons', 'Side by side, with every duel.')}${door('people', 'palace', 'All the people', 'Saints, soldiers and traitors.')}${door('theories', 'warp', 'Fan theories', 'The famous ones, with the case for and against.', 1)}${door('primarchs', 'fenris', 'All the Primarchs', 'Before and after the fall.', 1)}</div></section>`;
     },
     legions() {
-      look(...PLAIN);
+      look(...DARK);
       return `<section class="band"><div class="wrap"><h1 tabindex="-1">The twenty Legions</h1><p class="lead" style="max-width:38em;margin:18px 0 34px">The Emperor gave each Legion a number long before it had a name. Press a number to open everything about it.</p></div>${wall('legion')}</section>`;
     },
     legion(n) {
@@ -49,12 +56,12 @@
         + band('How they fought', `<div class="dl">${map(l.how, h => `<div><h3>${h[0]}</h3><p>${h[1]}</p></div>`)}</div>`)
         + band('The fleet', `<div>${map(l.fleet, (f, i) => `<div class="ship${i ? '' : ' flag'}"><div><h3>${f[0]}</h3><small>${f[1]}</small></div><p>${f[2]}</p></div>`)}</div>`, 1)
         + band('The people of the Legion', `<div class="dl">${map(l.ppl, h => `<div><h3>${h[0]}</h3><small>${h[1]}</small><p>${h[2]}</p></div>`)}</div>`)
-        + band('In the Horus Heresy', `<p class="lead" style="max-width:40em">${l.heresy}</p>${tl(mine.map(e => [e.w, `<h3>${e.t}</h3><p style="margin-top:4px">${e.s}</p>`]))}`, 1)
+        + band('In the Horus Heresy', `<p class="lead" style="max-width:40em">${l.heresy}</p>${tl(mine.map(e => [e.w, `<h3><a href="#event-${e.id}">${e.t}</a></h3><p style="margin-top:4px">${e.s}</p>`]))}`, 1)
         + band('Afterwards', `<p class="lead" style="max-width:40em">${l.after}</p>${l.ch && l.ch.length ? `<div class="tags" style="margin-top:22px">${map(l.ch, c => `<span>${c}</span>`)}</div><p class="dim" style="margin-top:12px;font-size:16.5px">Second Founding Chapters most often listed. Official lists are not complete.</p>` : ''}`)
         + nav;
     },
     primarchs() {
-      look(...PLAIN);
+      look(...DARK);
       return `<section class="band"><div class="wrap"><h1 tabindex="-1">The Primarchs</h1><p class="lead" style="max-width:40em;margin:18px 0 34px">Eighteen sons with a name, two without. A picture cut in two means that this son has a second form: the world that made him, and what he became.</p></div><div class="posters">${map(LEGIONS, l => { const p = P(l.n); return p ? `<a class="poster sc" href="#primarch-${l.n}">${pic(l.sc)}${p.after ? pic(p.after.sc, 'b') : ''}<i>${l.r}</i><span><b>${p.name}</b><small>${p.ep}</small><small>${p.st}</small></span></a>` : `<a class="poster sc" href="#legion-${l.n}">${pic('void')}<i>${l.r}</i><span><b>Erased</b><small>No name, no record</small></span></a>`; })}</div></section>`;
     },
     primarch(n, form) {
@@ -69,13 +76,13 @@
         + band('His father', `<p class="cry" style="font-size:clamp(23px,2.9vw,38px)">${FATHERHOOD[n]}</p><div class="btns"><a class="btn" href="#emperor">The Emperor and his sons</a></div>`)
         + band('His brothers', `<div class="dl">${map(p.bonds, b => `<div><h3><a href="#primarch-${b[0]}">${P(b[0]).name}</a></h3><small>${b[1]}</small><p>${b[2]}</p></div>`)}</div>`, 1)
         + band('When he fought a brother', duels.length ? duels.map(duel).join('') : '<p>We found no duel between him and a brother.</p>')
-        + band('Where he appears in the chronicle', tl(mine.map(e => [e.w, `<b>${e.t}</b>`])), 1)
+        + band('Where he appears in the chronicle', tl(mine.map(e => [e.w, `<a href="#event-${e.id}"><b>${e.t}</b></a>`])), 1)
         + (theory.length ? band('Fan theories about him', `<div class="tags">${map(theory, t => `<a href="#theories">${t.mine ? esc(t.t) : t.t}</a>`)}</div>`) : '')
         + band('Official model and art', `<p style="max-width:44em">The pictures here are painted for this site and show his world, not his face. For the real miniatures and the Legion sigil, use the official sources.</p><div class="btns"><a class="btn" href="https://www.warhammer-community.com/en-gb/articles/0fLfQljL/we-asked-forge-world-how-they-designed-all-18-primarchs/">All 18 official models</a><a class="btn" href="https://wh40k.lexicanum.com/wiki/${encodeURIComponent(p.page)}">${p.name.split(' and ')[0]} on Lexicanum</a></div>`, theory.length)
         + `<nav class="pager" aria-label="Other Primarchs"><a href="#primarch-${prev.n}"><small>${L(prev.n).r} ${L(prev.n).name}</small>${prev.name}</a><a href="#primarch-${next.n}"><small>${L(next.n).r} ${L(next.n).name}</small>${next.name}</a></nav>`;
     },
     compare(x, y) {
-      look(...PLAIN);
+      look(...DARK);
       const get = s => { const n = parseInt(s), p = P(n), b = /b$/.test(s) && p.after, l = L(n); return { s, n, p, l, r: b ? p.after.r : p.r, sc: b ? p.after.sc : l.sc, ep: b ? p.after.ep : p.ep, look: b ? p.after.look : p.look, arms: b ? p.after.arms : p.arms, b }; };
       const A = get(x), B = get(y), opts = s => map(PRIMARCHS, p => `<option value="${p.n}"${s === String(p.n) ? ' selected' : ''}>${p.name}</option>${p.after ? `<option value="${p.n}b"${s === p.n + 'b' ? ' selected' : ''}>${p.name}, after the fall</option>` : ''}`);
       let ca = A.l.ac, cb = B.l.ac; const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])); if (far(ca, cb) < 130) cb = far(ca, '#8fc7ff') > 130 ? '#8fc7ff' : '#ff9a5a';
@@ -88,10 +95,11 @@
         + band('Side by side', row('Looks', S => S.look) + row('Weapons', S => S.arms.join('. ') + '.') + row('Raised on', S => S.l.home.split('. ').pop().replace(/^.*grew up on /, '')) + row('Found', S => S.l.joined) + row('Best at', best) + row('What drives him', S => S.p.b[2]) + row('Flagship', S => S.l.fleet[0][0]) + row('Legion strength', S => S.l.str) + row('Side', S => sideOf(S.l)) + row('Status today', S => S.p.st) + `<div class="btns"><a class="btn" href="#primarch-${A.n}${A.b ? '-after' : ''}">Open ${A.p.name}</a><a class="btn" href="#primarch-${B.n}${B.b ? '-after' : ''}">Open ${B.p.name}</a></div>`);
     },
     chronicle() {
-      look(...PLAIN);
-      let film = 0; const idx = new Map(events.filter(e => e.big).map((e, i) => [e, i]));
-      return `<section class="band" style="padding-bottom:34px"><div class="wrap"><h1 tabindex="-1">The chronicle</h1><p class="lead" style="max-width:40em;margin:18px 0 26px">${events.length} events, strictly in order. Play the ${idx.size} most important ones as full-screen slides, or read all of them below.</p><div class="tools"><input type="search" id="q" placeholder="Search the chronicle" aria-label="Search the chronicle"><select id="fl" aria-label="Show one Legion"><option value="">All Legions</option>${map(LEGIONS, l => `<option value="${l.n}">${l.r} ${l.name}</option>`)}</select><button class="btn on" type="button" data-film="0">Play the story</button></div><p id="cnt" class="dim" role="status" style="margin-top:12px" hidden></p></div></section>`
-        + map(ACTS, a => `<div class="actw" id="act-${a.id}"><section class="sc act">${pic(a.sc)}<div class="wrap"><p class="kick" style="margin:0 0 8px">${a.s}</p><h2>${a.t}</h2><p class="lead">${a.p}</p></div></section><div class="wrap end">${map(events.filter(e => e.act === a.id), e => `<article class="ev${e.big ? ' big' : ''}" data-l="${e.l === 'all' ? 'all' : e.l.join(' ')}"><div class="w">${e.w}</div><div><h3>${e.t}</h3><p class="s">${e.s}</p>${e.d ? `<p class="d"><b>Sources disagree.</b> ${e.d}</p>` : ''}${e.b ? `<p class="d"><b>Read it in</b> ${e.b}</p>` : ''}${chips(e.l)}</div></article>`)}</div></div>`);
+      look(...DARK);
+      const card = (a, k) => `<button type="button" class="door sc step" data-act="${a.id}">${pic(a.sc)}<span><small>${k + 1}. ${PLAIN[a.id][0]}</small><b>${a.t}</b><small>${PLAIN[a.id][1]}</small></span></button>`;
+      return `<section class="band" style="padding-bottom:0"><div class="wrap"><h1 tabindex="-1">The chronicle</h1><p class="lead" style="max-width:40em;margin:18px 0 0">Everything that happened, in order. If this is new to you, read the six chapters below from left to right. That is the whole story. Then press a chapter to see what happened in it.</p><div class="btns" style="margin-bottom:34px"><button class="btn on" type="button" data-film="0">Guide me, one moment at a time</button></div></div><div class="steps">${map(ACTS, card)}</div></section>
+        <section class="band" id="events" style="padding-top:0"><div class="bar"><div class="wrap"><div class="tabs scroll" role="group" aria-label="Chapter">${map(ACTS, (a, k) => `<button type="button" data-act="${a.id}">${k + 1}. ${a.t}</button>`)}</div><div class="filters"><input type="search" id="q" placeholder="Search the events" aria-label="Search the events"><select id="fl" aria-label="Show one Primarch"><option value="">Everyone</option>${map(LEGIONS, l => `<option value="${l.n}">${P(l.n) ? P(l.n).name : 'Erased'} (${l.r})</option>`)}</select><button class="btn" type="button" id="big" aria-pressed="false"></button></div></div></div><div class="wrap"><p id="cnt" class="dim" role="status"></p><div id="evs"></div></div></section>
+        <section class="band alt"><div class="wrap"><h2>Words you will meet</h2><div class="dl">${map(WORDS, w => `<div id="word-${w.id}"><h3>${w.w}</h3><p>${w.d}${w.h && known(w.h) ? ` <a href="#${w.h}">More</a>` : ''}</p></div>`)}</div></div></section>`;
     },
     emperor() {
       look('#120c06', '#ffcf7a'); const order = [...PRIMARCHS.map(p => [p.order, p.n]), [3, 2], [19, 11]].sort((a, b) => a[0] - b[0]), list = a => `<div class="dl">${map(a, x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`)}</div>`;
@@ -103,7 +111,7 @@
         + band('His things', `${list(EMPEROR.gear)}<div class="btns"><a class="btn" href="#malcador">Malcador, his oldest friend</a><a class="btn" href="#custodes">The Custodians, his guard</a></div>`);
     },
     people() {
-      look(...PLAIN);
+      look(...DARK);
       return `<section class="band" style="padding-bottom:0"><div class="wrap"><h1 tabindex="-1">The people who mattered</h1><p class="lead" style="max-width:38em;margin-top:18px">Not everyone in this story is a Primarch. Some of the most important people did not even wear armour.</p></div></section>`
         + map(Object.entries(GROUPS), ([k, g]) => `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>${g[0]}</h2><p style="margin:10px 0 22px">${g[1]}</p></div><div class="folk">${map(PEOPLE.filter(p => p.g === k), (p, i) => `<a class="door sc${k === 'throne' && i < 2 ? ' w' : ''}" href="#${p.id}">${pic(p.sc).replace('data-sc', `data-seed="${p.id.length * 7 + i}" data-sc`)}<span><b>${p.name}</b><small>${p.t}</small></span></a>`)}</div></section>`) + '<div style="height:70px"></div>';
     },
@@ -242,6 +250,7 @@
     if (m[0] === 'legion' && L(+m[1])) html = pages.legion(+m[1]), sec = 'legions';
     else if (m[0] === 'primarch' && P(m[1])) html = pages.primarch(+m[1], m[2] === 'after'), sec = 'primarchs', key = 'primarch-' + m[1];
     else if (m[0] === 'compare') { const ok = s => s && P(parseInt(s)) ? s : null; html = pages.compare(ok(m[1]) || '9', ok(m[2]) || '16b'); key = 'compare'; }
+    else if (m[0] === 'event' && events.some(e => 'event-' + e.id === h)) html = pages.chronicle(), sec = 'chronicle', key = 'chronicle';
     else if (m[0] === 'you' && TYPES.find(t => t.id === m[1])) html = pages.you(TYPES.find(t => t.id === m[1])), sec = 'test';
     else if (h === 'test' && quiz.run) html = '<div id="quiz"></div>', key = 'quiz';
     else if (who(h)) html = pages.person(who(h)), sec = 'people';
@@ -249,18 +258,32 @@
     else html = pages.home(), key = 'home', sec = 'home';
     const same = key === last && way !== 'back' && first !== true, y = scrollY, foc = same && document.activeElement?.id; last = key; view.innerHTML = html;
     $$('#top nav a').forEach(a => { const on = a.hash === '#' + sec; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) a.parentNode.scrollLeft = a.offsetLeft - 60; });
-    document.body.classList.toggle('playing', key === 'quiz'); paintAll(view); if (key === 'quiz') ask(first === true); if (key === 'theories') { drawTh(); drawForm(); } if (key === 'chronicle') chron(); if (key === 'compare') for (const id of ['c1', 'c2']) $('#' + id).addEventListener('change', () => swap(`#compare-${$('#c1').value}-${$('#c2').value}`));
-    if (same) { scrollTo(0, y); if (foc) document.getElementById(foc)?.focus({ preventScroll: true }); }
+    document.body.classList.toggle('playing', key === 'quiz'); paintAll(view); if (key === 'quiz') ask(first === true); if (key === 'theories') { drawTh(); drawForm(); } const target = key === 'chronicle' ? chron() : null; if (key === 'compare') for (const id of ['c1', 'c2']) $('#' + id).addEventListener('change', () => swap(`#compare-${$('#c1').value}-${$('#c2').value}`));
+    if (target && way !== 'back') { target.scrollIntoView({ block: 'center' }); $('summary', target).focus({ preventScroll: true }); }
+    else if (same) { scrollTo(0, y); if (foc) document.getElementById(foc)?.focus({ preventScroll: true }); }
     else if (place) { scrollTo(0, place.y || 0); if (first !== true && place.link) $$(`a[href="${place.link}"]`)[Math.max(0, place.n || 0)]?.focus({ preventScroll: true }); }
     else { scrollTo(0, 0); if (first !== true) $('h1', view)?.focus({ preventScroll: true }); }
     const name = key === 'quiz' ? 'the test' : key === 'home' ? 'the history of the Emperor' : $('h1', view)?.textContent || ''; mark({ t: name, h: location.hash || '#home', y: scrollY });
     const up = seen[seen[here]?.from], bk = $('#back'); bk.hidden = !up || key === 'quiz'; bk.classList.remove('away'); if (up) $('span', bk).textContent = up.t || 'Back';
   };
-  const saved = { q: '', l: '' };
+  const saved = { q: '', l: '', act: 'dawn', all: false, open: [] };
+  const known = h => /^(legions|primarchs|custodes|legion-\d+|primarch-\d+)$/.test(h) || (typeof WORLDS !== 'undefined' && WORLDS.some(w => 'world-' + w.id === h));
   const chron = () => {
-    const q = $('#q'), f = $('#fl'), ev = $$('.ev').map(el => [el, el.textContent.toLowerCase(), el.dataset.l.split(' ')]);
-    const go = () => { saved.q = q.value; saved.l = f.value; const w = q.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0; for (const [el, t, l] of ev) { const ok = (!f.value || l.includes(f.value)) && w.every(x => t.includes(x)); el.hidden = !ok; n += ok; } for (const a of $$('.actw')) a.hidden = !$('.ev:not([hidden])', a); $('#cnt').hidden = !(w.length || f.value); $('#cnt').textContent = n ? `${n} ${n === 1 ? 'event' : 'events'} found.` : 'Nothing found. Try another word or Legion.'; };
-    q.value = saved.q; f.value = saved.l; q.addEventListener('input', go); f.addEventListener('change', go); if (saved.q || saved.l) go();
+    const q = $('#q'), f = $('#fl'), big = $('#big'), list = $('#evs');
+    const row = e => { const parts = e.s.match(/^(.+?[.!?])(\s+[\s\S]+)?$/) || [0, e.s, ''], y = plainYear(e.w), u = new Set(), open = saved.open.includes(e.id); return `<details class="evt${e.big ? ' big' : ''}" id="ev-${e.id}"${open ? ' open' : ''}><summary><span class="w">${e.w}${y ? `<small>${y}</small>` : ''}</span><span class="tt"><b>${e.t}</b><span class="te">${parts[1]}</span></span></summary><div class="more"><p class="s">${gloss(e.s, u)}</p>${e.d ? `<p class="d"><b>Sources disagree.</b> ${e.d}</p>` : ''}${e.b ? `<p class="d"><b>Read it in</b> ${e.b}</p>` : ''}${chips(e.l)}</div></details>`; };
+    const draw = () => {
+      const w = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = f.value, wide = w.length || n; saved.q = q.value; saved.l = n;
+      const hit = e => (!n || e.l === 'all' || e.l.includes(+n)) && w.every(x => (e.t + ' ' + e.s + ' ' + e.w + ' ' + (e.b || '') + ' ' + (e.l === 'all' ? '' : e.l.map(k => (P(k)?.name || '') + ' ' + L(k).name).join(' '))).toLowerCase().includes(x));
+      const show = events.filter(e => (wide || e.act === saved.act) && (wide || saved.all || e.big) && hit(e)), act = ACTS.find(a => a.id === saved.act), k = ACTS.indexOf(act), rest = events.filter(e => e.act === saved.act).length;
+      big.textContent = saved.all ? 'Only the big moments' : `Show all ${rest} events`; big.hidden = !!wide; $$('.tabs [data-act]').forEach(b => { const on = !wide && b.dataset.act === saved.act; b.setAttribute('aria-pressed', on); if (on) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 16; });
+      list.innerHTML = map(ACTS.filter(a => show.some(e => e.act === a.id)), a => `<h2 class="ah">${a.t}</h2>${wide ? '' : `<p class="lead" style="max-width:40em;margin:10px 0 22px">${PLAIN[a.id][1]}</p>`}${map(show.filter(e => e.act === a.id), row)}`) + (wide ? '' : `<div class="btns">${!saved.all && rest > show.length ? `<button class="btn" type="button" data-all="1">Show ${rest - show.length} smaller events too</button>` : ''}${ACTS[k + 1] ? `<button class="btn on" type="button" data-act="${ACTS[k + 1].id}">Next: ${ACTS[k + 1].t}</button>` : '<a class="btn on" href="#test">You know the story. Who would you be?</a>'}</div>`);
+      $('#cnt').textContent = wide ? (show.length ? `${show.length} ${show.length === 1 ? 'event' : 'events'} found in all chapters.` : 'Nothing found. Try another word.') : `Press an event to open it. ${saved.all ? `All ${rest} events of this chapter.` : `The ${show.length} biggest moments of this chapter.`}`;
+    };
+    q.value = saved.q; f.value = saved.l; draw(); q.addEventListener('input', draw); f.addEventListener('change', draw);
+    const go = (id, jump) => { saved.act = id; q.value = f.value = ''; draw(); if (jump) $('#events').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); };
+    view.onclick = e => { const a = e.target.closest('[data-act]'); if (a && $('#evs')) return go(a.dataset.act, true); if (e.target.closest('#big,[data-all]') && $('#evs')) { saved.all = !saved.all; draw(); } };
+    list.addEventListener('toggle', e => { const id = e.target.id?.slice(3); if (id) saved.open = e.target.open ? [...new Set([...saved.open, id])] : saved.open.filter(x => x !== id); }, true);
+    const want = location.hash.match(/^#event-(.+)/); if (want) { const e = events.find(x => x.id === want[1]); if (e) { saved.act = e.act; if (!e.big) saved.all = true; saved.open = [...new Set([...saved.open, e.id])]; q.value = f.value = ''; draw(); return $('#ev-' + e.id); } }
   };
 
   /* film mode */
@@ -280,8 +303,51 @@
   film.addEventListener('close', () => cancelAnimationFrame(raf));
   film.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
 
-  addEventListener('hashchange', route);
-  const start = s => { if (s) { saved.q = s.q || ''; saved.l = s.l || ''; load(s.t); quiz.run = !!s.run; TH.draft = s.draft || null; } route(true); };
+  /* press a hard word to see what it means */
+  const tip = $('#tip'), hideTip = () => { tip.hidden = true; $('.g[aria-expanded]')?.removeAttribute('aria-expanded'); };
+  document.addEventListener('click', e => {
+    const g = e.target.closest('.g'); if (!g) { if (!e.target.closest('#tip')) hideTip(); return; } e.preventDefault(); if (g.getAttribute('aria-expanded')) return hideTip(); hideTip();
+    const w = WORDS.find(x => x.id === g.dataset.g), b = g.getBoundingClientRect(); tip.innerHTML = `<b>${w.w}</b><p>${w.d}</p>${w.h && known(w.h) ? `<a href="#${w.h}">Read more</a>` : ''}`; tip.hidden = false; g.setAttribute('aria-expanded', 'true');
+    const W = tip.offsetWidth, H = tip.offsetHeight; tip.style.left = Math.max(12, Math.min(innerWidth - W - 12, b.left + b.width / 2 - W / 2)) + 'px'; tip.style.top = (b.top > H + 80 ? b.top - H - 10 : b.bottom + 10) + 'px';
+  });
+  addEventListener('scroll', () => { if (!tip.hidden) hideTip(); }, { passive: true });
+
+  /* search the whole site */
+  const flat = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").toLowerCase(), bare = x => String(x || '').replace(/<[^>]+>/g, '');
+  let index;
+  const build = () => {
+    const I = [], put = (k, t, x, h, w = 0) => I.push({ k, t: bare(t), x: bare(x), h, w, T: flat(bare(t)), X: flat(bare(x)) });
+    put('Page', 'The Emperor', 'names powers plan mistakes right wrong throne ' + EMPEROR.names.map(n => n[0]).join(' '), 'emperor', 4); put('Page', 'Personality test', 'quiz who would you be questions', 'test', 1); put('Page', 'Compare two Primarchs', 'versus fight ratings strongest', 'compare', 1); put('Page', 'The chronicle', 'timeline history events order dates', 'chronicle', 1); put('Page', 'Fan theories', 'guess canon', 'theories', 1);
+    if (typeof WORLDS !== 'undefined') { put('Page', 'Map of the Imperium', 'galaxy planets worlds stars', 'map', 2); for (const w of WORLDS) put('World', w.name, w.s + ' ' + (w.more || ''), 'world-' + w.id, 3); }
+    for (const p of PRIMARCHS) put('Primarch', p.name, [p.ep + '.', p.look, ...p.b, p.odd, p.arms.join(', ') + '.', p.after?.t].join(' '), 'primarch-' + p.n, 5);
+    for (const l of LEGIONS) put('Legion', l.side === 'erased' ? `Legion ${l.r}, erased` : `${l.name} (Legion ${l.r})`, [l.who, l.who2, l.old, l.cry, l.sig, l.home, l.heresy, l.after, ...(l.ch || [])].filter(Boolean).join(' '), 'legion-' + l.n, 4);
+    for (const l of LEGIONS) { for (const f of l.fleet || []) put('Ship', f[0], `${f[1]} of the ${l.name}. ${f[2]}`, 'legion-' + l.n, 2); for (const c of l.ppl || []) if (!PEOPLE.some(p => flat(c[0]).includes(flat(p.name.split(' ').pop())))) put('Person', c[0], `${c[1]}, ${l.name}. ${c[2]}`, 'legion-' + l.n, 2); for (const c of l.ch || []) put('Chapter', c, `Came from the ${l.name}`, 'legion-' + l.n, 1); }
+    for (const p of PEOPLE) put('Person', p.name, [p.t, p.one, ...p.p, ...p.did.map(d => d[1]), p.odd].join(' '), p.id, 4);
+    for (const e of events) put('Event', e.t, `${e.w}. ${e.s}`, 'event-' + e.id, e.big ? 2 : 1);
+    for (const w of WORDS) put('Word', w.w, w.d, w.h && known(w.h) ? w.h : 'chronicle', 1);
+    for (const t of allTheories()) put('Theory', t.t, `${t.c} ${t.f} ${t.a}`, 'theories', 1);
+    for (const n of EMPEROR.names) put('Name', n[0], n[1], 'emperor', 1);
+    return I;
+  };
+  const find = $('#find'), fq = $('#fq'), fr = $('#fr'); let cur = 0;
+  const cut = (it, ws) => { const p = Math.max(0, Math.min(...ws.map(w => { const i = it.X.indexOf(w); return i < 0 ? 1e9 : i; }))), a = p > 1e8 || p < 50 ? 0 : it.x.lastIndexOf(' ', p - 30) + 1, t = it.x.slice(a, a + 130); let o = esc((a ? '… ' : '') + t + (it.x.length > a + 130 ? ' …' : '')); return o; };
+  const hot = (html, ws) => { for (const w of ws.filter(w => w.length > 1)) html = html.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'i'), '<mark>$1</mark>'); return html; };
+  const seek = () => {
+    index ||= build(); const ws = flat(fq.value).split(/\s+/).filter(Boolean); cur = 0;
+    if (!ws.length) { fr.innerHTML = `<p class="dim">For example:</p><div class="tags">${map(['Horus', 'Golden Throne', 'Vengeful Spirit', 'Malcador', 'Isstvan', 'daemon', 'Molech', 'Lion'], x => `<button type="button" data-try="${x}">${x}</button>`)}</div>`; return; }
+    const rank = it => { let s = 0; for (const w of ws) { if (it.T === w) s += 60; else if (it.T.startsWith(w)) s += 40; else if (new RegExp('(^|[^a-z])' + w.replace(/[^a-z0-9]/g, '.')).test(it.T)) s += 30; else if (it.T.includes(w)) s += 18; else if (it.X.includes(w)) s += 6; else return 0; } return s + it.w; };
+    const got = index.map(it => [rank(it), it]).filter(x => x[0]).sort((a, b) => b[0] - a[0]), top = got.slice(0, 40);
+    fr.innerHTML = top.length ? `<p class="dim" role="status">${got.length} ${got.length === 1 ? 'result' : 'results'}${got.length > 40 ? ', the best 40 first' : ''}</p>` + map(top, ([, it], i) => `<a class="hit${i ? '' : ' on'}" href="#${it.h}"><small>${it.k}</small><span><b>${hot(esc(it.t), ws)}</b><span>${hot(cut(it, ws), ws)}</span></span></a>`) : `<p role="status">Nothing found for “${esc(fq.value.trim())}”. Try a shorter word or another spelling.</p>`;
+  };
+  const openFind = () => { index = null; if (!find.open) find.showModal(); fq.select(); seek(); };
+  $('#open-find').addEventListener('click', openFind); $('#fx').addEventListener('click', () => find.close()); fq.addEventListener('input', seek);
+  find.addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (t) { fq.value = t.dataset.try; fq.focus(); return seek(); } if (e.target === find || e.target.closest('.hit')) find.close(); });
+  find.addEventListener('submit', e => { e.preventDefault(); $('.hit.on', fr)?.click(); });
+  find.addEventListener('keydown', e => { if (!/^Arrow(Up|Down)$/.test(e.key)) return; const h = $$('.hit', fr); if (!h.length) return; e.preventDefault(); h[cur]?.classList.remove('on'); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + h.length) % h.length; h[cur].classList.add('on'); h[cur].scrollIntoView({ block: 'nearest' }); });
+  document.addEventListener('keydown', e => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName); if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); openFind(); } if (e.key === 'Escape' && !tip.hidden) hideTip(); });
+
+  addEventListener('hashchange', () => { hideTip(); route(); });
+  const start = s => { if (s) { for (const k of Object.keys(saved)) if (s[k] != null) saved[k] = s[k]; load(s.t); quiz.run = !!s.run; TH.draft = s.draft || null; } route(true); };
   window.claude?.hot?.snapshot(() => ({ ...saved, t: { a: quiz.a, i: quiz.i, seed: quiz.seed }, run: quiz.run, draft: TH.draft }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }

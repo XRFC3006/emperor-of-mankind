@@ -18,6 +18,7 @@
 </head>
 <body>
 <div id="top"><div class="wrap"><a class="logo" href="#home">The Emperor of Mankind</a>
+<button id="open-find" type="button" aria-label="Search the site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span></button>
 <nav class="scroll" aria-label="Main"><a href="#home">Home</a><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#compare">Compare</a><a href="#theories">Theories</a><a class="t" href="#test">Take the test</a></nav></div></div>
 <main id="view"><h1 class="wrap" style="padding-block:20vh">The Emperor of Mankind</h1></main>
 <button id="back" type="button" hidden><b>Back</b><span></span></button>
@@ -25,6 +26,8 @@
 <div><p><b>Dates.</b> 014.M31 is year 14 of the 31st millennium. 567.006.M31 adds the part of the year in thousandths. Where the official books disagree, the page says so.</p><p>Unofficial fan guide. Not made or approved by Games Workshop, which owns Warhammer 40,000. The text and the painted scenes were made for this page.</p></div>
 <div><p><b>Checked against</b></p><p><a href="https://wh40k.lexicanum.com/wiki/31st_Millennium">Lexicanum, dates</a>, <a href="https://wh40k.lexicanum.com/wiki/Gloriana_Class_Battleship">flagships</a> and <a href="https://wh40k.lexicanum.com/wiki/Founding_Chapters">Legion strengths</a>, <a href="https://www.warhammer-community.com/en-gb/articles/xmlkha5o/the-scouring-timeline-how-the-warhammer-studio-worked-with-black-library-authors-on-the-new-series/">Warhammer Community, the Scouring</a>, the Warhammer 40k Wiki on <a href="https://warhammer40k.fandom.com/wiki/Emperor_of_Mankind">the Emperor</a> and <a href="https://warhammer40k.fandom.com/wiki/Malcador">Malcador</a>, <a href="https://warhammerguild.com/lore/all-primarchs/">order of discovery</a>. Small scene details come from the novels named beside each event.</p></div>
 </div></footer>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="find" aria-label="Search the site"><form method="dialog"><input id="fq" type="search" placeholder="Search people, worlds, ships, events" aria-label="Search the site" autocomplete="off"><button id="fx" type="button" class="btn">Close</button></form><div id="fr"></div></dialog>
 <dialog id="film" aria-label="The story, slide by slide"><div class="stage"><canvas id="fa"></canvas><canvas id="fb"></canvas><canvas id="ffx" class="fx"></canvas></div><div class="cap" id="cap" aria-live="polite"></div>
 <div class="ctl"><button id="fprev" type="button">Back</button><button id="fplay" type="button">Pause</button><button id="fnext" type="button">Next</button><div class="pr"><i id="fp"></i></div><span class="n" id="fn"></span><button id="fclose" type="button">Close</button></div></dialog>
 <script src="js/scenes.js"></script>
@@ -33,6 +36,7 @@
 <script src="data/story.js"></script>
 <script src="data/people.js"></script>
 <script src="data/emperor.js"></script>
+<script src="data/words.js"></script>
 <script src="data/test.js"></script>
 <script src="js/test.js"></script>
 <script src="js/app.js"></script>
