@@ -134,7 +134,7 @@ const Show = (() => {
     const live = fx; fx = []; const run = back => { for (const f of live) if (!!f.back === back) { f.t += dt; const q = f.t / f.life; if (q >= 1) f.end?.(); else { f.draw(q, dt); fx.push(f); } } }; run(true); s.draw?.(dt); run(false);
     $('#sh-bar').style.transform = `scaleX(${((cur + clamp(t / s.d)) / Math.max(1, reel.length - 1)).toFixed(4)})`;
   };
-  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - prev) / 1000 || .016); prev = now; if (play) step(dt); render(play ? dt : 0); };
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.max(0, Math.min(.05, (now - prev) / 1000 || .016)); prev = now; if (play) step(dt); render(play ? dt : 0); };
   const size = () => { W = innerWidth; H = innerHeight; const c = $('#sh-fx'); c.width = W; c.height = H; g = c.getContext('2d'); };
   const setPlay = v => { play = v; $('#sh-play').textContent = v ? 'Pause' : 'Play'; v ? Sound.resume() : Sound.pause(); };
   const begin = sound => { $('#sh-start').hidden = true; $('#show').classList.add('run'); if (Sound.init()) { Sound.set(sound); Sound.resume(); } knobs(); size(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
