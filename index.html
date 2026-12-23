@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>The Emperor of Mankind</title>
-<meta name="claude:search" content="A dark, cinematic history of the Emperor of Mankind from Warhammer 40,000, told in twelve painted chapters, with pages for his twenty Primarch sons, their Legions, Malcador, the Custodians and fan theories. Take a 54-question personality test to find out which Primarch or character you would be, compare two Primarchs, read a strictly ordered timeline or watch it as a film. Fan wiki, lore archive, quiz.">
-<meta name="description" content="The whole history of the Emperor of Mankind, his twenty sons and their Legions, and a 54-question test: who would you be? An unofficial Warhammer 40,000 fan archive.">
+<meta name="claude:search" content="A dark, cinematic history of the Emperor of Mankind from Warhammer 40,000, told in twelve painted chapters, with pages for his twenty Primarch sons, their Legions, Malcador, the Custodians and fan theories that visitors can add to and edit. Take a 84-question personality test to find out which Primarch or character you would be, compare two Primarchs, read a strictly ordered timeline or play it as slides. Fan wiki, lore archive, quiz.">
+<meta name="description" content="The whole history of the Emperor of Mankind, his twenty sons and their Legions, and a 84-question test: who would you be? An unofficial Warhammer 40,000 fan archive.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Emperor of Mankind">
-<meta property="og:description" content="The whole history of the Emperor and his twenty sons, and a 54-question test: who would you be?">
+<meta property="og:description" content="The whole history of the Emperor and his twenty sons, and a 84-question test: who would you be?">
 <meta property="og:url" content="https://xrfc3006.github.io/emperor-of-mankind/">
 <meta property="og:image" content="https://xrfc3006.github.io/emperor-of-mankind/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,11 +20,12 @@
 <div id="top"><div class="wrap"><a class="logo" href="#home">The Emperor of Mankind</a>
 <nav class="scroll" aria-label="Main"><a href="#home">Home</a><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#compare">Compare</a><a href="#theories">Theories</a><a class="t" href="#test">Take the test</a></nav></div></div>
 <main id="view"><h1 class="wrap" style="padding-block:20vh">The Emperor of Mankind</h1></main>
+<button id="back" type="button" hidden><b>Back</b><span></span></button>
 <footer><div class="wrap">
 <div><p><b>Dates.</b> 014.M31 is year 14 of the 31st millennium. 567.006.M31 adds the part of the year in thousandths. Where the official books disagree, the page says so.</p><p>Unofficial fan guide. Not made or approved by Games Workshop, which owns Warhammer 40,000. The text and the painted scenes were made for this page.</p></div>
 <div><p><b>Checked against</b></p><p><a href="https://wh40k.lexicanum.com/wiki/31st_Millennium">Lexicanum, dates</a>, <a href="https://wh40k.lexicanum.com/wiki/Gloriana_Class_Battleship">flagships</a> and <a href="https://wh40k.lexicanum.com/wiki/Founding_Chapters">Legion strengths</a>, <a href="https://www.warhammer-community.com/en-gb/articles/xmlkha5o/the-scouring-timeline-how-the-warhammer-studio-worked-with-black-library-authors-on-the-new-series/">Warhammer Community, the Scouring</a>, the Warhammer 40k Wiki on <a href="https://warhammer40k.fandom.com/wiki/Emperor_of_Mankind">the Emperor</a> and <a href="https://warhammer40k.fandom.com/wiki/Malcador">Malcador</a>, <a href="https://warhammerguild.com/lore/all-primarchs/">order of discovery</a>. Small scene details come from the novels named beside each event.</p></div>
 </div></footer>
-<dialog id="film" aria-label="The story as a film"><div class="stage"><canvas id="fa"></canvas><canvas id="fb"></canvas><canvas id="ffx" class="fx"></canvas></div><div class="cap" id="cap" aria-live="polite"></div>
+<dialog id="film" aria-label="The story, slide by slide"><div class="stage"><canvas id="fa"></canvas><canvas id="fb"></canvas><canvas id="ffx" class="fx"></canvas></div><div class="cap" id="cap" aria-live="polite"></div>
 <div class="ctl"><button id="fprev" type="button">Back</button><button id="fplay" type="button">Pause</button><button id="fnext" type="button">Next</button><div class="pr"><i id="fp"></i></div><span class="n" id="fn"></span><button id="fclose" type="button">Close</button></div></dialog>
 <script src="js/scenes.js"></script>
 <script src="data/legions.js"></script>

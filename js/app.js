@@ -24,14 +24,14 @@
       look('#0d0806', '#ffcf7a');
       const door = (h, sc, t, s, w) => `<a class="door sc${w ? ' w' : ''}" href="#${h}">${pic(sc)}<span><b>${t}</b><small>${s}</small></span></a>`;
       const count = events.length, films = events.filter(e => e.big).length;
-      return hero('throne', `<p class="kick">Warhammer 40,000. The whole history</p><h1 tabindex="-1">The Emperor of Mankind</h1><p class="lead">He was born by a river in a village without a name. He became the master of a million worlds. He made twenty sons, and the one he loved most killed him. He is still sitting on his throne.</p><div class="btns"><button class="btn on" type="button" data-jump="0">Read his history</button><button class="btn" data-film="0" type="button">Watch it as a film</button><a class="btn" href="#test">Who would you be?</a></div>`)
+      return hero('throne', `<p class="kick">An unofficial Warhammer 40,000 fan history</p><h1 tabindex="-1">The Emperor of Mankind</h1><p class="lead">He was born by a river in a village without a name. He became the master of a million worlds. He made twenty sons, and the one he loved most killed him. He is still sitting on his throne.</p><div class="btns"><button class="btn on" type="button" data-jump="0">Read his history</button><button class="btn" data-film="0" type="button">Play the story</button><a class="btn" href="#test">Who would you be?</a></div>`)
         + `<div class="figs">${map(EMPEROR.figures, f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`)}</div>`
         + `<div class="toc"><div class="wrap scroll">${map(CHAPTERS, (c, k) => `<button type="button" data-jump="${k}"><small>${c.w}</small>${c.t}</button>`)}</div></div>`
         + map(CHAPTERS, (c, k) => `<section class="sc chap${k % 2 ? ' r' : ''}" id="ch-${k}">${pic(c.sc)}<canvas class="fx" data-fx="${SCENES[c.sc].fx || 'dust'}" aria-hidden="true"></canvas><div class="wrap"><div class="tx"><p class="kick">${c.w}</p><h2>${c.t}</h2>${map(c.p, p => `<p>${p}</p>`)}<div class="chips">${c.l.length > 9 ? '<a href="#primarchs" style="--k:#fff"><i></i>All the Primarchs</a>' : map(c.l, pLink)}${map(c.see, s => `<a href="#${s}" style="--k:${who(s).ac}"><i></i>${who(s).name}</a>`)}</div></div></div></section>`)
         + `<section class="band"><div class="wrap"><h2>His twenty sons</h2><p class="lead" style="max-width:38em;margin-bottom:28px">Each of them got a number, an army and a different piece of him. Press a number to meet the son.</p></div>${wall('primarch')}</section>`
-        + `<section class="sc hero short ask">${pic('caliban')}<canvas class="fx" data-fx="dust" aria-hidden="true"></canvas><div class="wrap"><h2>Who would you be in his world?</h2><p class="lead">${Test.N} questions, about ten minutes. You could be a Primarch, a saint, a traitor, or the old man who runs everything.</p><div class="btns"><a class="btn on" href="#test">Take the test</a></div></div></section>`
+        + `<section class="sc hero short ask">${pic('caliban')}<canvas class="fx" data-fx="dust" aria-hidden="true"></canvas><div class="wrap"><h2>Who would you be in his world?</h2><p class="lead">${Test.N} questions, about fifteen minutes, and no obvious answers. You could be a Primarch, a saint, a traitor, or the old man who runs everything.</p><div class="btns"><a class="btn on" href="#test">Take the test</a></div></div></section>`
         + `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>Beside him and against him</h2></div><div class="folk" style="margin-top:26px">${map(['malcador', 'valdor', 'custodes', 'ollanius', 'erda', 'keeler', 'erebus', 'abaddon'], (id, k) => `<a class="door sc" href="#${id}">${pic(who(id).sc).replace('data-sc', `data-seed="${k + 3}" data-sc`)}<span><b>${who(id).name}</b><small>${who(id).t}</small></span></a>`)}</div></section>`
-        + `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>Everything else</h2></div><div class="doors" style="margin-top:26px">${door('emperor', 'gate', 'The Emperor, up close', 'His names, powers, plan and mistakes. Was he right?', 1)}${door('chronicle', 'istvaan5', 'The chronicle', `${count} events in strict order, ${films} of them as a film.`, 1)}${door('legions', 'ullanor', 'The twenty Legions', 'Fleets, captains, war cries, history.')}${door('compare', 'nuceria2', 'Compare two sons', 'Side by side, with every duel.')}${door('people', 'palace', 'All the people', 'Saints, soldiers and traitors.')}${door('theories', 'warp', 'Fan theories', 'The famous ones, with the case for and against.', 1)}${door('primarchs', 'fenris', 'All the Primarchs', 'Before and after the fall.', 1)}</div></section>`;
+        + `<section class="band" style="padding-bottom:0"><div class="wrap"><h2>Everything else</h2></div><div class="doors" style="margin-top:26px">${door('emperor', 'gate', 'The Emperor, up close', 'His names, powers, plan and mistakes. Was he right?', 1)}${door('chronicle', 'istvaan5', 'The chronicle', `${count} events in strict order. Play the ${films} biggest, or read them all.`, 1)}${door('legions', 'ullanor', 'The twenty Legions', 'Fleets, captains, war cries, history.')}${door('compare', 'nuceria2', 'Compare two sons', 'Side by side, with every duel.')}${door('people', 'palace', 'All the people', 'Saints, soldiers and traitors.')}${door('theories', 'warp', 'Fan theories', 'The famous ones, with the case for and against.', 1)}${door('primarchs', 'fenris', 'All the Primarchs', 'Before and after the fall.', 1)}</div></section>`;
     },
     legions() {
       look(...PLAIN);
@@ -60,7 +60,7 @@
     primarch(n, form) {
       const p = P(n), l = L(n), a = form && p.after, sc = a ? a.sc : l.sc; look(l.bg, l.ac, l.c);
       const r = a ? a.r : p.r, base = p.r, ids = PRIMARCHS.map(x => x.n), i = ids.indexOf(n), prev = P(ids[(i + ids.length - 1) % ids.length]), next = P(ids[(i + 1) % ids.length]);
-      const duels = DUELS.filter(d => d.a === n || d.b === n), mine = events.filter(e => inEvent(e, n)), theory = THEORIES.filter(t => t.l.includes(n));
+      const duels = DUELS.filter(d => d.a === n || d.b === n), mine = events.filter(e => inEvent(e, n)), theory = allTheories().filter(t => t.l.includes(n));
       return hero(sc, `<p class="kick">Primarch of the ${l.name}. ${a ? a.when : 'Found ' + l.joined}</p><h1 tabindex="-1">${p.name}</h1><p class="lead"><b>${a ? a.ep : p.ep}.</b> ${a ? a.look : p.look}</p>${p.after ? `<div class="btns" role="group" aria-label="Form"><a class="btn" href="#primarch-${n}" aria-pressed="${!a}" role="button">Before the fall</a><a class="btn" href="#primarch-${n}-after" aria-pressed="${!!a}" role="button">After the fall</a></div>` : ''}`, { num: l.r })
         + facts([['Legion', `<a href="#legion-${n}">${l.r} ${l.name}</a>`], ['Raised on', l.home.split('. ').pop().replace(/^.*grew up on /, '')], ['Order found', p.order === 1 ? 'First of twenty' : p.order === 20 ? 'Last of twenty' : `Number ${p.order} of twenty`], ['Status today', p.st], ['Weapons', (a ? a.arms : p.arms).join('. ') + '.']])
         + (a ? band('What he became', `<div class="two"><p class="lead">${a.t}</p><div class="dl one"><div><small>What he gained</small><p>${a.gain}</p></div><div><small>What it cost</small><p>${a.lost}</p></div></div></div>`) : '')
@@ -70,7 +70,7 @@
         + band('His brothers', `<div class="dl">${map(p.bonds, b => `<div><h3><a href="#primarch-${b[0]}">${P(b[0]).name}</a></h3><small>${b[1]}</small><p>${b[2]}</p></div>`)}</div>`, 1)
         + band('When he fought a brother', duels.length ? duels.map(duel).join('') : '<p>We found no duel between him and a brother.</p>')
         + band('Where he appears in the chronicle', tl(mine.map(e => [e.w, `<b>${e.t}</b>`])), 1)
-        + (theory.length ? band('Fan theories about him', `<div class="tags">${map(theory, t => `<a href="#theories">${t.t}</a>`)}</div>`) : '')
+        + (theory.length ? band('Fan theories about him', `<div class="tags">${map(theory, t => `<a href="#theories">${t.mine ? esc(t.t) : t.t}</a>`)}</div>`) : '')
         + band('Official model and art', `<p style="max-width:44em">The pictures here are painted for this site and show his world, not his face. For the real miniatures and the Legion sigil, use the official sources.</p><div class="btns"><a class="btn" href="https://www.warhammer-community.com/en-gb/articles/0fLfQljL/we-asked-forge-world-how-they-designed-all-18-primarchs/">All 18 official models</a><a class="btn" href="https://wh40k.lexicanum.com/wiki/${encodeURIComponent(p.page)}">${p.name.split(' and ')[0]} on Lexicanum</a></div>`, theory.length)
         + `<nav class="pager" aria-label="Other Primarchs"><a href="#primarch-${prev.n}"><small>${L(prev.n).r} ${L(prev.n).name}</small>${prev.name}</a><a href="#primarch-${next.n}"><small>${L(next.n).r} ${L(next.n).name}</small>${next.name}</a></nav>`;
     },
@@ -90,7 +90,7 @@
     chronicle() {
       look(...PLAIN);
       let film = 0; const idx = new Map(events.filter(e => e.big).map((e, i) => [e, i]));
-      return `<section class="band" style="padding-bottom:34px"><div class="wrap"><h1 tabindex="-1">The chronicle</h1><p class="lead" style="max-width:40em;margin:18px 0 26px">${events.length} events, strictly in order. Watch the ${idx.size} most important ones as a film, or read all of them below.</p><div class="tools"><input type="search" id="q" placeholder="Search the chronicle" aria-label="Search the chronicle"><select id="fl" aria-label="Show one Legion"><option value="">All Legions</option>${map(LEGIONS, l => `<option value="${l.n}">${l.r} ${l.name}</option>`)}</select><button class="btn on" type="button" data-film="0">Watch the story</button></div><p id="cnt" class="dim" role="status" style="margin-top:12px" hidden></p></div></section>`
+      return `<section class="band" style="padding-bottom:34px"><div class="wrap"><h1 tabindex="-1">The chronicle</h1><p class="lead" style="max-width:40em;margin:18px 0 26px">${events.length} events, strictly in order. Play the ${idx.size} most important ones as full-screen slides, or read all of them below.</p><div class="tools"><input type="search" id="q" placeholder="Search the chronicle" aria-label="Search the chronicle"><select id="fl" aria-label="Show one Legion"><option value="">All Legions</option>${map(LEGIONS, l => `<option value="${l.n}">${l.r} ${l.name}</option>`)}</select><button class="btn on" type="button" data-film="0">Play the story</button></div><p id="cnt" class="dim" role="status" style="margin-top:12px" hidden></p></div></section>`
         + map(ACTS, a => `<div class="actw" id="act-${a.id}"><section class="sc act">${pic(a.sc)}<div class="wrap"><p class="kick" style="margin:0 0 8px">${a.s}</p><h2>${a.t}</h2><p class="lead">${a.p}</p></div></section><div class="wrap end">${map(events.filter(e => e.act === a.id), e => `<article class="ev${e.big ? ' big' : ''}" data-l="${e.l === 'all' ? 'all' : e.l.join(' ')}"><div class="w">${e.w}</div><div><h3>${e.t}</h3><p class="s">${e.s}</p>${e.d ? `<p class="d"><b>Sources disagree.</b> ${e.d}</p>` : ''}${e.b ? `<p class="d"><b>Read it in</b> ${e.b}</p>` : ''}${chips(e.l)}</div></article>`)}</div></div>`);
     },
     emperor() {
@@ -117,8 +117,7 @@
     },
     test() {
       look('#0a0712', '#f0b8e8'); const n = quiz.a.filter(x => x != null).length;
-      return hero('scatter', `<p class="kick">The personality test</p><h1 tabindex="-1">Who would you be?</h1><p class="lead">You wake up as a child on a strange world. ${Test.N} questions later you are standing in the last battle for Terra. Your answers decide who you were: one of eighteen Primarchs, or one of ${TYPES.length - 18} other people who changed the history of the Emperor.</p><div class="btns"><button class="btn on" type="button" data-quiz="go">${n && n < Test.N ? `Continue at question ${quiz.i + 1}` : 'Begin'}</button>${n ? '<button class="btn" type="button" data-quiz="new">Start again</button>' : ''}${n === Test.N ? `<a class="btn" href="#you-${Test.score(quiz.a).rank[0].t.id}">See my last result</a>` : ''}</div><p class="dim" style="margin-top:20px;max-width:38em">There are no right answers. Pick what you would really do, not what sounds best. It is a game and not a psychological test. Your answers stay in this browser.</p>`)
-        + band('Everyone you could be', `<div class="tags">${map(TYPES, t => `<span>${typeName(t)}</span>`)}</div>`, 1);
+      return hero('scatter', `<p class="kick">The personality test</p><h1 tabindex="-1">Who would you be?</h1><p class="lead">${Test.N} questions about small things: what you notice, what you hide, what you do first. None of them asks who you want to be. At the end you are one of ${TYPES.length} people from the history of the Emperor, and you may not like which one.</p><div class="btns"><button class="btn on" type="button" data-quiz="go">${n && n < Test.N ? `Continue at question ${quiz.i + 1}` : 'Begin'}</button>${n ? '<button class="btn" type="button" data-quiz="new">Start again</button>' : ''}${n === Test.N ? `<a class="btn" href="#you-${Test.score(quiz.a).rank[0].t.id}">See my last result</a>` : ''}</div><p class="dim" style="margin-top:20px;max-width:38em">Take the first answer that comes to you. Sometimes nothing fits, then take the one that is least wrong. The order changes every time. It is a game and not a psychological test. Your answers stay in this browser.</p>`);
     },
     you(t) {
       const l = t.p ? L(t.p) : null, w = !t.p && who(t.id), sc = l ? l.sc : t.sc || w.sc, name = typeName(t), sub = l ? `${P(t.p).ep}. Primarch of the ${l.name}` : t.t || w.t;
@@ -129,17 +128,56 @@
       if (!mine) return out;
       const V = Test.VEC[TYPES.indexOf(t)], why = Test.KEYS.map((k, i) => [k, done.u[i] * V[i], done.u[i]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4), pole = (k, u) => u > 0 ? TT[k][1] : TT[k][0];
       const loyal = done.loyal > .5 ? ['You would have stayed loyal.', 'Horus would have sent someone friendly to ask you. You would have said no before he finished the sentence.'] : done.loyal > -.7 ? ['It could have gone either way.', 'It would have depended on who came to talk to you first, and on what kind of day you had.'] : ['You would have listened to Horus.', 'Not because you are evil. He would have known exactly what nobody ever gave you, and he would have offered it.'];
+      const st = Test.steady(quiz.a), sure = `We mixed your answers again 300 times. You came out as ${name} in ${st}% of them. ${st > 74 ? 'That is very clear.' : st > 49 ? 'That is a clear result.' : st > 29 ? 'You are a mixture, so read the second and the third as well.' : 'You are hard to catch. Several people fit you almost equally well.'}`;
       const card = (x, s) => { const q = x.t, z = q.p ? L(q.p).sc : q.sc || who(q.id).sc; return `<a class="door sc" href="#you-${q.id}">${pic(z)}<span><small>${s}</small><b>${typeName(q)}</b><small>${x.pct}% match</small></span></a>`; };
       return out + band('Why you match', `<div class="dl">${map(why, ([k, , u]) => `<div><h3>${pole(k, u)}</h3><p>${u > 0 ? TT[k][2] : TT[k][3]}.</p></div>`)}</div>`, 1)
-        + band('Your profile', `<div class="two"><div class="poles">${map(done.traits, x => `<div><span>${TT[x.k][0]}</span><u><i style="left:${x.v}%"></i></u><span>${TT[x.k][1]}</span></div>`)}</div><div><p>Each line shows where you stand compared with the other people who could take this test. The middle is average.</p><div class="note" style="margin-top:22px"><b>On the day of the rebellion</b>${loyal[0]} ${loyal[1]}</div></div></div>`)
+        + band('Your profile', `<div class="two"><div class="poles">${map(done.traits, x => `<div><span>${TT[x.k][0]}</span><u><i style="left:${x.v}%"></i></u><span>${TT[x.k][1]}</span></div>`)}</div><div><p>Each line shows where you stand compared with the other people who could take this test. The middle is average.</p><div class="note" style="margin-top:22px"><b>How sure is this?</b>${sure}</div><div class="note" style="margin-top:14px"><b>On the day of the rebellion</b>${loyal[0]} ${loyal[1]}</div></div></div>`)
         + `<section class="band alt" style="padding-bottom:0"><div class="wrap"><h2>Your nearest, and your opposite</h2></div><div class="folk" style="margin-top:26px">${card(done.rank[1], 'Second')}${card(done.rank[2], 'Third')}${card(done.rank[3], 'Fourth')}${card(done.rank[done.rank.length - 1], 'Your complete opposite')}</div></section>`;
     },
     theories() {
       look('#0d0710', '#f3a6d8');
-      return hero('warp', `<p class="kick">Not canon. Not yet</p><h1 tabindex="-1">Fan theories</h1><p class="lead">The famous ones, each with the best case for it and the best case against it. Everything on this page is a guess. Everything on the other pages comes from the books.</p>`, { cls: 'short' })
-        + `<section class="band"><div class="wrap">${map(THEORIES, t => `<article class="th"><div><h2 style="font-size:clamp(24px,2.7vw,36px)">${t.t}</h2><span class="v k${t.k}">${t.v}</span></div><div><p class="lead">${t.c}</p><dl><dt>For</dt><dd>${t.f}</dd><dt>Against</dt><dd>${t.a}</dd></dl>${chips(t.l)}</div></article>`)}</div></section>`;
+      return hero('warp', `<p class="kick">Not canon. Not yet</p><h1 tabindex="-1">Fan theories</h1><p class="lead">The famous ones, each with the best case for it and the best case against it. Everything on this page is a guess. Everything on the other pages comes from the books.</p><div class="btns"><button class="btn on" type="button" data-th="add">Add a theory</button></div>`, { cls: 'short' })
+        + `<section class="band"><div class="wrap"><div id="th-form"></div><p id="th-say" role="status" class="lead"></p><div id="th-list"></div></div></section>`;
     }
   };
+
+  /* theories: the built-in ones, plus what this visitor has added or changed in this browser */
+  const REPO = 'https://github.com/XRFC3006/emperor-of-mankind';
+  const VERDICTS = [['Unproven', 0], ['Hinted at in the books', 1], ['In a novel, not yet explained', 1], ['Old lore', 1], ['Old lore, half forgotten', 0], ['Almost confirmed', 2], ['Disproved', 0]];
+  const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const slug = x => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const TH = { added: [], edits: {}, draft: null };
+  const clean = t => ({ t: String(t.t || '').slice(0, 90), c: String(t.c || '').slice(0, 500), f: String(t.f || '').slice(0, 700), a: String(t.a || '').slice(0, 700), v: VERDICTS.some(v => v[0] === t.v) ? t.v : 'Unproven', l: (Array.isArray(t.l) ? t.l : []).map(Number).filter(n => n > 0 && n < 21) });
+  const keepTh = () => { try { localStorage.setItem('emperor-theories', JSON.stringify({ added: TH.added, edits: TH.edits })); return true; } catch { return false; } };
+  try { const d = JSON.parse(localStorage.getItem('emperor-theories')); if (d) { TH.added = (d.added || []).map(t => ({ ...clean(t), id: slug(String(t.id)) })); for (const k in d.edits || {}) TH.edits[k] = clean(d.edits[k]); } } catch {}
+  const allTheories = () => [...TH.added.map(t => ({ ...t, mine: 'new' })), ...THEORIES.map(t => { const id = slug(t.t); return TH.edits[id] ? { ...TH.edits[id], id, mine: 'edit' } : { ...t, id }; })];
+  const issue = t => `${REPO}/issues/new?title=${encodeURIComponent((t.mine === 'new' ? 'New theory: ' : 'Change to a theory: ') + t.t)}&body=${encodeURIComponent(`**${t.t}**\n\n${t.c}\n\n**For:** ${t.f || '-'}\n\n**Against:** ${t.a || '-'}\n\n**Status:** ${t.v}\n**About:** ${t.l.map(n => P(n) ? P(n).name : 'Legion ' + L(n).r).join(', ') || '-'}${t.mine === 'edit' ? `\n\nChanges the theory with the id \`${t.id}\`.` : ''}`)}`;
+  const drawTh = () => {
+    $('#th-list').innerHTML = map(allTheories(), t => { const x = t.mine ? esc : y => y, k = (VERDICTS.find(v => v[0] === t.v) || [0, t.k || 0])[1]; return `<article class="th" id="th-${t.id}"><div><h2 tabindex="-1" style="font-size:clamp(24px,2.7vw,36px)">${x(t.t)}</h2><span class="v k${k}">${x(t.v)}</span>${t.mine ? `<span class="v mine">${t.mine === 'new' ? 'Added by you' : 'Changed by you'}</span>` : ''}<div class="mini"><button type="button" data-th="edit" data-id="${t.id}">Edit</button>${t.mine === 'new' ? `<button type="button" data-th="del" data-id="${t.id}">Delete</button>` : ''}${t.mine === 'edit' ? `<button type="button" data-th="undo" data-id="${t.id}">Undo my changes</button>` : ''}${t.mine ? `<a href="${esc(issue(t))}" target="_blank" rel="noopener">Suggest it for everyone</a>` : ''}</div></div><div><p class="lead">${x(t.c)}</p><dl>${t.f ? `<dt>For</dt><dd>${x(t.f)}</dd>` : ''}${t.a ? `<dt>Against</dt><dd>${x(t.a)}</dd>` : ''}</dl>${chips(t.l)}</div></article>`; });
+  };
+  const drawForm = focus => {
+    const d = TH.draft, box = $('#th-form'); if (!d) { box.innerHTML = ''; return; }
+    const area = (id, label, v, max, hint) => `<label for="${id}">${label}<small>${hint}</small></label><textarea id="${id}" rows="3" maxlength="${max}">${esc(v)}</textarea>`;
+    box.innerHTML = `<form class="tf" id="tf" novalidate><h2>${d.id ? 'Edit this theory' : 'Add a theory'}</h2><label for="tf-t">The theory in one line</label><input id="tf-t" type="text" maxlength="90" value="${esc(d.t)}" autocomplete="off">${area('tf-c', 'What does it say?', d.c, 500, 'Two or three sentences')}${area('tf-f', 'What speaks for it?', d.f, 700, 'Name the book, if you know it')}${area('tf-a', 'What speaks against it?', d.a, 700, 'Be fair')}<label for="tf-v">Status</label><select id="tf-v">${map(VERDICTS, v => `<option${v[0] === d.v ? ' selected' : ''}>${v[0]}</option>`)}</select><fieldset><legend>Who is it about?</legend><div class="who">${map(LEGIONS, l => `<label><input type="checkbox" id="tf-l${l.n}" value="${l.n}"${d.l.includes(l.n) ? ' checked' : ''}><span>${P(l.n) ? P(l.n).name.split(' and ')[0] : 'Legion ' + l.r}</span></label>`)}</div></fieldset><p id="tf-err" role="alert"></p><div class="btns"><button class="btn on" type="submit">Save</button><button class="btn" type="button" data-th="cancel">Cancel</button></div><p class="dim" style="margin-top:14px;font-size:16.5px">It is saved in this browser, and only you see it. After saving you can suggest it for everyone. That opens a public form on GitHub, where you need a free account.</p></form>`;
+    if (focus) { box.scrollIntoView({ block: 'start' }); $('#tf-t').focus({ preventScroll: true }); }
+  };
+  const readForm = () => ({ id: TH.draft.id, t: $('#tf-t').value.trim(), c: $('#tf-c').value.trim(), f: $('#tf-f').value.trim(), a: $('#tf-a').value.trim(), v: $('#tf-v').value, l: $$('#tf fieldset input:checked').map(x => +x.value) });
+  document.addEventListener('input', e => { if (e.target.closest('#tf')) TH.draft = readForm(); });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'tf') return; e.preventDefault(); const d = readForm(); TH.draft = d;
+    if (!d.t || !d.c) { $('#tf-err').textContent = !d.t ? 'Please give the theory a title.' : 'Please say what the theory claims.'; $(!d.t ? '#tf-t' : '#tf-c').focus(); return; }
+    const t = clean(d); let id = d.id; if (!id) { id = 'my-' + Date.now().toString(36); TH.added.unshift({ ...t, id }); } else if (TH.added.some(x => x.id === id)) TH.added = TH.added.map(x => x.id === id ? { ...t, id } : x); else TH.edits[id] = t;
+    TH.draft = null; const ok = keepTh(); drawForm(); drawTh(); $('#th-say').textContent = ok ? 'Saved in this browser.' : 'Saved for now. Your browser does not allow storage, so it will be gone when you close the page.'; const a = $('#th-' + id); a.scrollIntoView({ block: 'center' }); $('h2', a).focus({ preventScroll: true });
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-th]'); if (!b) return; const w = b.dataset.th, id = b.dataset.id; $('#th-say').textContent = '';
+    if (w === 'add') { TH.draft = { t: '', c: '', f: '', a: '', v: 'Unproven', l: [] }; drawForm(true); }
+    if (w === 'edit') { const t = allTheories().find(x => x.id === id); TH.draft = { ...clean(t), id }; if (!VERDICTS.some(v => v[0] === t.v)) TH.draft.v = 'Unproven'; drawForm(true); }
+    if (w === 'cancel') { const back = TH.draft?.id; TH.draft = null; drawForm(); if (back) $('#th-' + back)?.scrollIntoView({ block: 'center' }); }
+    if (w === 'del' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really delete?'; return; }
+    if (w === 'del') TH.added = TH.added.filter(x => x.id !== id); if (w === 'undo') delete TH.edits[id];
+    if (w === 'del' || w === 'undo') { keepTh(); drawTh(); $('#th-say').textContent = w === 'del' ? 'Deleted.' : 'The original is back.'; }
+  });
   const duel = d => `<div class="duel"><div><h3>${P(d.a).name.split(' and ')[0]} against ${P(d.b).name.split(' and ')[0]}</h3><small>${d.at}</small><small>${d.win ? P(d.win).name.split(' and ')[0] + ' wins' : 'No winner'}</small></div><p>${d.t}</p></div>`;
 
   /* paint a picture shortly before it scrolls into view, one after another, so the page never freezes */
@@ -152,30 +190,53 @@
 
   /* the personality test */
   const typeName = t => t.p ? P(t.p).name : t.name || who(t.id).name;
-  const quiz = { a: Array(Test.N).fill(null), i: 0, run: false };
-  const keep = () => { try { localStorage.setItem('emperor-test', JSON.stringify({ a: quiz.a, i: quiz.i })); } catch {} };
-  const load = d => { if (d && Array.isArray(d.a) && d.a.length === Test.N) { quiz.a = d.a.map(x => [0, 1, 2, 3].includes(x) ? x : null); quiz.i = Math.min(Test.N - 1, Math.max(0, d.i | 0)); } };
-  try { load(JSON.parse(localStorage.getItem('emperor-test'))); } catch {}
+  const quiz = { a: Array(Test.N).fill(null), i: 0, run: false, seed: 1, most: null };
+  const keep = () => { try { localStorage.setItem('emperor-test-2', JSON.stringify({ a: quiz.a, i: quiz.i, seed: quiz.seed })); } catch {} };
+  const load = d => { if (d && Array.isArray(d.a) && d.a.length === Test.N) { quiz.a = d.a.map((x, i) => Test.valid(i, x) ? x : null); quiz.i = Math.min(Test.N - 1, Math.max(0, d.i | 0)); quiz.seed = d.seed | 0 || 1; } };
+  try { localStorage.removeItem('emperor-test'); load(JSON.parse(localStorage.getItem('emperor-test-2'))); } catch {}
+  /* questions inside a part and the answers of each question come in a different order for everybody */
+  const mixed = (n, s) => { const a = [...Array(n).keys()]; s = (s * 48271 + 11) % 2147483647 || 7; for (let i = n - 1; i > 0; i--) { s = s * 48271 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const real = i => { const k = Math.floor(i / Test.SIZE); return k * Test.SIZE + mixed(Test.SIZE, quiz.seed + k * 31)[i % Test.SIZE]; };
   const ask = quiet => {
-    const box = $('#quiz'), i = quiz.i, k = Math.floor(i / 9), part = PARTS[k], q = Test.Q[i]; look('#0a0708', '#ffd9a0');
+    const box = $('#quiz'), i = quiz.i, id = real(i), k = Math.floor(i / Test.SIZE), part = PARTS[k], q = Test.Q[id], two = Test.two(q), O = Test.opts(q), ord = mixed(4, quiz.seed + id * 97), old = quiz.a[id]; look('#0a0708', '#ffd9a0');
     if (box.dataset.k !== String(k)) { box.dataset.k = k; box.innerHTML = `<section class="sc quiz">${pic(part.sc)}<canvas class="fx" data-fx="${SCENES[part.sc].fx}" aria-hidden="true"></canvas><div class="wrap"></div></section>`; paintAll(box); }
-    $('.wrap', box).innerHTML = `<div class="prog"><span>${part.t}</span><u><i style="width:${i / Test.N * 100}%"></i></u><span>${i + 1} of ${Test.N}</span></div>${i % 9 ? '' : `<p class="lead part">${part.p}</p>`}<h1 tabindex="-1">${q[0]}</h1><div class="opts">${map(q.slice(1), (o, j) => `<button type="button" data-o="${j}"${quiz.a[i] === j ? ' class="was"' : ''}><b>${j + 1}</b>${o[0]}</button>`)}</div><div class="btns"><button class="btn" type="button" data-quiz="back"${i ? '' : ' disabled'}>Back</button><button class="btn" type="button" data-quiz="stop">Stop and continue later</button></div>`;
+    const head = !two ? q[0] : quiz.most == null ? 'Which of these is most like you?' : 'And which is least like you?', hint = two && quiz.most == null ? '<p class="part">Two steps. First the one that fits best, then the one that fits least.</p>' : '';
+    $('.wrap', box).innerHTML = `<div class="prog"><span>${part.t}</span><u><i style="width:${i / Test.N * 100}%"></i></u><span>${i + 1} of ${Test.N}</span></div>${i % Test.SIZE ? '' : `<p class="lead part">${part.p}</p>`}<h1 tabindex="-1">${head}</h1>${hint}<div class="opts">${map(ord, (o, p) => { const used = two && quiz.most === o; return `<button type="button" data-o="${p}"${used ? ' disabled class="top"' : old != null && (two ? quiz.most != null && (old & 3) === o || quiz.most == null && (old >> 2) === o : old === o) ? ' class="was"' : ''}><b>${used ? '+' : p + 1}</b>${O[o][0]}</button>`; })}</div><div class="btns"><button class="btn" type="button" data-quiz="back"${i || quiz.most != null ? '' : ' disabled'}>Back</button><button class="btn" type="button" data-quiz="stop">Stop and continue later</button></div>`;
     if (!quiet) $('h1', box).focus({ preventScroll: true });
   };
   let lock = false;
-  const pick = j => { if (lock) return; lock = true; quiz.a[quiz.i] = j; const b = $(`[data-o="${j}"]`); if (b) b.classList.add('now'); setTimeout(() => { lock = false; if (quiz.i < Test.N - 1) { quiz.i++; keep(); ask(); } else { keep(); quiz.run = false; quiz.i = 0; last = null; location.hash = 'you-' + Test.score(quiz.a).rank[0].t.id; } }, still ? 0 : 260); };
+  const pick = p => {
+    if (lock) return; const id = real(quiz.i), q = Test.Q[id], o = mixed(4, quiz.seed + id * 97)[p], b = $(`[data-o="${p}"]`); if (!b || b.disabled) return; lock = true; b.classList.add('now');
+    setTimeout(() => { lock = false; if (!quiz.run) return;
+      if (Test.two(q)) { if (quiz.most == null) { quiz.most = o; return ask(); } quiz.a[id] = quiz.most * 4 + o; quiz.most = null; } else quiz.a[id] = o;
+      if (quiz.i < Test.N - 1) { quiz.i++; keep(); ask(); } else { keep(); quiz.run = false; quiz.i = 0; last = null; location.hash = 'you-' + Test.score(quiz.a).rank[0].t.id; } }, still ? 0 : 240);
+  };
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-o]'), c = e.target.closest('[data-quiz]'), j = e.target.closest('[data-jump]'); if (o) return pick(+o.dataset.o);
     if (j) return $('#ch-' + j.dataset.jump).scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     if (e.target.id === 'copy') { const t = TYPES.find(x => x.id === location.hash.slice(5)), r = Test.score(quiz.a).rank[0], url = /claude/.test(location.hostname) || !/^http/.test(location.protocol) ? '' : ' ' + location.href; navigator.clipboard?.writeText(`I would be ${typeName(t)} in the history of the Emperor of Mankind (${r.pct}% match). Who would you be?${url}`).then(() => $('#said').textContent = 'Copied. Paste it anywhere.', () => $('#said').textContent = 'Your browser did not allow copying.'); return; }
     if (!c) return; const w = c.dataset.quiz;
-    if (w === 'new') { quiz.a = quiz.a.map(() => null); quiz.i = 0; } if (w === 'back') { quiz.i = Math.max(0, quiz.i - 1); keep(); return ask(); }
+    if (w === 'new') { quiz.a = quiz.a.map(() => null); quiz.i = 0; quiz.seed = 1 + Math.floor(Math.random() * 2e6); }
+    if (w === 'back') { if (quiz.most == null) quiz.i = Math.max(0, quiz.i - 1); quiz.most = null; keep(); return ask(); }
+    quiz.most = null; if (w === 'go' && quiz.a.every(x => x == null)) quiz.seed = 1 + Math.floor(Math.random() * 2e6);
     quiz.run = w !== 'stop'; keep(); last = null; location.hash === '#test' ? route() : location.hash = 'test'; if (!quiz.run) scrollTo(0, 0);
   });
   document.addEventListener('keydown', e => { if ($('.quiz') && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) pick(e.key - 1); });
 
-  let last = null;
+  /* going back: every visit remembers how far you had scrolled, what the page was called and which link you pressed */
+  let last = null, here = null, seen = {};
+  try { history.scrollRestoration = 'manual'; seen = JSON.parse(sessionStorage.getItem('emperor-places')) || {}; } catch {}
+  const mark = o => { if (here != null) seen[here] = { ...seen[here], ...o }; };
+  const store = () => { try { const k = Object.keys(seen); if (k.length > 80) for (const x of k.sort((a, b) => a - b).slice(0, k.length - 80)) delete seen[x]; sessionStorage.setItem('emperor-places', JSON.stringify(seen)); } catch {} };
+  const tag = () => { const st = history.state; if (st && st.k != null) { const known = st.k !== here; here = st.k; return known ? 'back' : 'same'; } const k = Date.now() + Math.random(), d = (seen[here]?.d ?? -1) + 1, from = here; try { history.replaceState({ k }, ''); } catch {} here = k; seen[k] = { d, from }; return 'new'; };
+  let lastY = 0; addEventListener('scroll', () => { mark({ y: scrollY }); if (Math.abs(scrollY - lastY) > 24) { $('#back').classList.toggle('away', scrollY > lastY && scrollY > 200); lastY = scrollY; } }, { passive: true }); addEventListener('pagehide', store); document.addEventListener('visibilitychange', store);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; mark({ link: a.getAttribute('href'), n: $$(`a[href="${a.getAttribute('href')}"]`).indexOf(a), y: scrollY }); if (a.getAttribute('role') === 'button') { e.preventDefault(); swap(a.hash); } });
+  /* a switch on the same page (before and after the fall, the two menus of Compare) does not become an extra step back */
+  const swap = h => { const me = here, d = seen[here]; history.replaceState({ k: me }, '', h); seen[me] = d; route('swap'); };
+  $('#back').addEventListener('click', () => { const h = location.hash, up = seen[here]?.from; history.back(); setTimeout(() => { if (location.hash === h && up != null && seen[up]) location.hash = seen[up].h || '#home'; }, 500); });
+
   const route = first => {
+    const way = first === 'swap' ? 'same' : tag(), place = way === 'back' ? seen[here] : null;
     if (location.hash !== '#test') quiz.run = false;
     const h = location.hash.slice(1), m = h.split('-'); let html, key = h, sec = m[0];
     if (m[0] === 'legion' && L(+m[1])) html = pages.legion(+m[1]), sec = 'legions';
@@ -186,10 +247,14 @@
     else if (who(h)) html = pages.person(who(h)), sec = 'people';
     else if (['legions', 'primarchs', 'chronicle', 'emperor', 'people', 'theories', 'test'].includes(h)) html = pages[h]();
     else html = pages.home(), key = 'home', sec = 'home';
-    const same = key === last, y = scrollY, foc = same && document.activeElement?.id; last = key; view.innerHTML = html;
+    const same = key === last && way !== 'back' && first !== true, y = scrollY, foc = same && document.activeElement?.id; last = key; view.innerHTML = html;
     $$('#top nav a').forEach(a => { const on = a.hash === '#' + sec; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) a.parentNode.scrollLeft = a.offsetLeft - 60; });
-    if (same) { scrollTo(0, y); if (foc) document.getElementById(foc)?.focus({ preventScroll: true }); } else { scrollTo(0, 0); if (first !== true) $('h1', view)?.focus({ preventScroll: true }); }
-    document.body.classList.toggle('playing', key === 'quiz'); paintAll(view); if (key === 'quiz') ask(first === true); if (key === 'chronicle') chron(); if (key === 'compare') for (const id of ['c1', 'c2']) $('#' + id).addEventListener('change', () => { location.hash = `compare-${$('#c1').value}-${$('#c2').value}`; });
+    document.body.classList.toggle('playing', key === 'quiz'); paintAll(view); if (key === 'quiz') ask(first === true); if (key === 'theories') { drawTh(); drawForm(); } if (key === 'chronicle') chron(); if (key === 'compare') for (const id of ['c1', 'c2']) $('#' + id).addEventListener('change', () => swap(`#compare-${$('#c1').value}-${$('#c2').value}`));
+    if (same) { scrollTo(0, y); if (foc) document.getElementById(foc)?.focus({ preventScroll: true }); }
+    else if (place) { scrollTo(0, place.y || 0); if (first !== true && place.link) $$(`a[href="${place.link}"]`)[Math.max(0, place.n || 0)]?.focus({ preventScroll: true }); }
+    else { scrollTo(0, 0); if (first !== true) $('h1', view)?.focus({ preventScroll: true }); }
+    const name = key === 'quiz' ? 'the test' : key === 'home' ? 'the history of the Emperor' : $('h1', view)?.textContent || ''; mark({ t: name, h: location.hash || '#home', y: scrollY });
+    const up = seen[seen[here]?.from], bk = $('#back'); bk.hidden = !up || key === 'quiz'; bk.classList.remove('away'); if (up) $('span', bk).textContent = up.t || 'Back';
   };
   const saved = { q: '', l: '' };
   const chron = () => {
@@ -216,7 +281,7 @@
   film.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
 
   addEventListener('hashchange', route);
-  const start = s => { if (s) { saved.q = s.q || ''; saved.l = s.l || ''; load(s.t); quiz.run = !!s.run; } route(true); };
-  window.claude?.hot?.snapshot(() => ({ ...saved, t: { a: quiz.a, i: quiz.i }, run: quiz.run }));
+  const start = s => { if (s) { saved.q = s.q || ''; saved.l = s.l || ''; load(s.t); quiz.run = !!s.run; TH.draft = s.draft || null; } route(true); };
+  window.claude?.hot?.snapshot(() => ({ ...saved, t: { a: quiz.a, i: quiz.i, seed: quiz.seed }, run: quiz.run, draft: TH.draft }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }

@@ -6,79 +6,111 @@ const TT = {
   E: ['Loner', 'Magnetic', 'People feel better when you walk in', 'You do not need a crowd'], G: ['Lets things go', 'Keeps score', 'You need to be seen, and you remember who did not look', 'You let old wounds go'], O: ['Free spirit', 'Orderly', 'You believe in rules that hold for everyone', 'You cannot stand a cage'], W: ['Restless', 'Unbreakable', 'You can wait longer than anyone can push', 'You need movement and change']
 };
 const PARTS = [
-  { t: 'The world that raised you', sc: 'caliban', p: 'You wake up as a child on a planet you do not know.' },
-  { t: 'The golden man', sc: 'palace', p: 'You are grown. A ship lands. A man steps out and says that he is your father.' },
-  { t: 'The war for the stars', sc: 'fleet', p: 'You have an army now. The galaxy is very large.' },
-  { t: 'Your brothers', sc: 'court2', p: 'There are twenty of you at the table. Well, eighteen.' },
-  { t: 'The voice in the dark', sc: 'warp', p: 'Something has been listening to you for a long time.' },
-  { t: 'The last day', sc: 'siege', p: 'Everything ends today. You are still you. Mostly.' }
+  { t: 'Before anyone knew your name', sc: 'caliban', p: 'You are young, and the place is new.' },
+  { t: 'Someone important arrives', sc: 'palace', p: 'A person with a lot of power is suddenly interested in you.' },
+  { t: 'The long work', sc: 'fleet', p: 'Years pass. There is always more to do.' },
+  { t: 'The people closest to you', sc: 'court2', p: 'You did not choose them. They did not choose you.' },
+  { t: 'When nobody is watching', sc: 'warp', p: 'It is late, and you are honest with yourself. Mostly.' },
+  { t: 'The end of something', sc: 'siege', p: 'It will not go on like this for much longer.' }
 ];
+/* Two kinds of question. An array: pick one of four. {m: [...]}: pick the statement that is most like you, then the least.
+   Every answer is something a decent person could say. One answer never decides anything: each only moves a few traits a little. */
 const QUESTIONS = [
-[ // 1 childhood
-  ['You are alone in a strange land, and it is getting dark. What do you do first?', ['Look for other people.', 'E2 C1'], ['Climb the highest thing I can find and study the land.', 'S2 K1'], ['Find something that can be a weapon.', 'R2 W1'], ['Sit still and listen until I understand this place.', 'W2 K1 E-1']],
-  ['Strangers find you. They are afraid of you.', ['I smile and wait.', 'E2 R-1'], ['I show them that I could hurt them, and then I do not.', 'A1 R1 H1'], ['I disappear, and watch them for a few days.', 'H-2 S1 E-2'], ['I ask them why they are afraid.', 'K2 H1 C1']],
-  ['A cruel man rules the settlement. You are stronger than he knows.', ['I break him in front of everyone.', 'R2 A1 H1'], ['I turn his friends against him first.', 'S2 H-2'], ['I make a law that binds everyone, including him.', 'O3 S1'], ['I protect the people he hurts and wait.', 'C2 W2']],
-  ['What did you make as a child?', ['A hiding place that nobody ever found.', 'H-2 E-2'], ['A tool that made somebody’s work easier.', 'P2 C2'], ['A gang.', 'E2 A2'], ['Nothing. I took things apart.', 'K3 O-1']],
-  ['The teacher says you are wrong. You know that you are right.', ['I prove it.', 'K2 H1 P1'], ['I say nothing, and I never forget it.', 'G3 H-1'], ['I think about it again. Maybe she sees something I do not.', 'G-2 D1'], ['I laugh and do it my way.', 'O-2 G-1 E1']],
-  ['The elders pray to a god.', ['I pray with them and mean it.', 'F3'], ['I pray with them because it makes them feel safe.', 'C1 E1 H-1'], ['I ask what this god has ever done for them.', 'F-3 K1 H1'], ['I go for a walk.', 'O-1 E-1 F-1']],
-  ['Winter. There is food for half of the village.', ['I give mine away.', 'C3 G-1'], ['I count everything and share it by need, to the gram.', 'O3 S1'], ['I go out into the storm and come back with more, or not at all.', 'R1 W2 D1'], ['Somebody has to decide who is needed most. I do it.', 'C-3 A1 S1']],
-  ['What scared you most when you were small?', ['Being alone.', 'E2 C1'], ['Being nobody special.', 'G2 A1 P1'], ['Hurting someone by accident.', 'C2 R1'], ['A locked door.', 'O-3']],
-  ['The people want you to lead them.', ['It is about time.', 'A3 G1'], ['I say yes, because otherwise it will be done badly.', 'D1 O2 P1'], ['I give the job to somebody who wants it.', 'A-3'], ['I tell them to vote.', 'O1 C1 A-1 H1']]
+[
+  ['Your first night in a new place. What do you notice?', ['Which windows still have light.', 'E1 C1'], ['How the doors close.', 'S1 P1 H-1'], ['A sound I do not know.', 'K1 R1'], ['That nobody told me where to sleep.', 'G2 O1']],
+  ['Someone breaks a thing you love, by accident. One hour later:', ['I am repairing it.', 'P2 W1'], ['I am telling them about something worse that I broke once.', 'E2 G-2'], ['I am fine. I only notice that they have not said sorry.', 'G2 H-1'], ['I have thrown it away.', 'W1 C-1 P-1 G-1']],
+  ['You find a purse full of money. Nobody saw you.', ['I bring it back myself. I want to see their face.', 'E1 G1 C1'], ['I leave it at the office and go before they ask my name.', 'D1 E-1 G-2'], ['I wonder who carries so much money, and why.', 'K1 S1 F-1'], ['I count it with a witness, so that nobody can say later that something is missing.', 'O2 F-1']],
+  ['The others play a game. The rules are bad.', ['I suggest a better rule.', 'O1 A1 P1'], ['I play. It is not about the game.', 'E2 P-1'], ['I win with the bad rules.', 'S2 G1 C-1'], ['I watch. It is more fun to see who cheats.', 'K1 H-1 E-1']],
+  ['An adult promised you something and forgot it.', ['I remind him. Every day, politely.', 'W2 H1'], ['I decide that I do not need it any more.', 'G1 E-1 W1'], ['I ask if something happened to him.', 'C1 F1 G-1'], ['I get it myself.', 'A1 O-1 R1']],
+  ['What did people complain about when you were small?', ['That I did not listen.', 'O-2 D-1 R1'], ['That they never knew what I was thinking.', 'H-2 E-1'], ['That I would not stop asking.', 'K2 H1'], ['That I cried over small mistakes.', 'P2 G1']],
+  ['You are good at something. How did you find out?', ['Somebody told me.', 'G1 E1'], ['They began to send for me when it was needed.', 'D1 A1 W1'], ['I am still not sure. I see the mistakes in it.', 'P2 F-1'], ['It just works. I do not think about it.', 'G-2 S-1']],
+  ['A smaller child follows you everywhere.', ['I walk more slowly.', 'C2 W1'], ['I give it a job.', 'A1 O1 S1'], ['I pretend not to notice, and look back at every corner.', 'H-1 C1 D1'], ['I show it how to manage without me.', 'O-2 K1']],
+  ['There is a dog in the street that bites everyone.', ['I sit near it every day until it gets used to me.', 'W2 C1'], ['Somebody taught it to bite. I want to know who.', 'R1 F-1 K1'], ['I put up a sign and close the gate.', 'O2 D1'], ['I like that dog.', 'O-1 E-1 R1']],
+  ['What did your room look like?', ['Tidy. I cannot think in a mess.', 'O2 P1'], ['Full of things I had started.', 'K2 W-1 O-1'], ['I was never in it.', 'E1 O-1 R1'], ['You would not have learned anything about me from it.', 'H-2 G-1']],
+  { m: [['I finish what I start.', 'W2 D1'], ['I notice quickly how someone is feeling.', 'C1 E1'], ['I would rather do it alone.', 'E-2 O-1'], ['I think of the better answer the next day.', 'P1 G1 R-1']] },
+  { m: [['I can be too much.', 'R2 E1'], ['I can be hard to reach.', 'E-2 H-1'], ['I can be hard to please.', 'P2 G1'], ['I can be talked into things.', 'F1 C1 S-1']] },
+  { m: [['People tell me their secrets.', 'C1 E1 D1'], ['People ask me to decide.', 'A2 S1'], ['People argue with me.', 'H1 R1 O-1'], ['People leave me alone.', 'E-1 W1 C-1']] },
+  { m: [['I see it when someone is left out.', 'C2'], ['I see it when a picture hangs crooked.', 'P2 O1'], ['I see it when someone is lying.', 'F-2 S1'], ['I see where the exits are.', 'O-2 S1 H-1']] }
 ],
-[ // 2 the father
-  ['A giant in gold says that you are his son.', ['I knew it. I have dreamed about him.', 'F3 D1'], ['I want to see how strong he is.', 'R2 A1'], ['I kneel. It feels right.', 'D3'], ['I ask what he wants from me.', 'F-1 H1 K1']],
-  ['He offers you an army. The price is your loyalty.', ['That is a fair price.', 'D2 W1'], ['I want to know the rules first, all of them.', 'O2 S2'], ['I say yes. I do not say what I think.', 'H-3'], ['I would say no, if I had the choice.', 'O-3 D-2']],
-  ['He beats you in a contest, easily.', ['I laugh and shake his hand.', 'E2 G-2'], ['Again. Now.', 'R2 P1'], ['I want to know how he did it.', 'K2 S1'], ['I smile. It will hurt for a hundred years.', 'G3 H-1']],
-  ['You ask him an important question. He says: "Not now."', ['He will have his reasons.', 'D2 F1'], ['Then I will find out myself.', 'K3 D-1'], ['I ask again, louder, in front of everyone.', 'H3 R1'], ['I make a note. A man who hides one thing hides more.', 'S1 F-2 G1']],
-  ['You must leave the family that raised you.', ['They are coming with me.', 'C2 E1 A1'], ['I say goodbye properly and do not look back.', 'W2 D1'], ['I make sure that they will never need anything again. I have no time to visit.', 'O2 E-1 S1'], ['I leave at night without a word.', 'H-1 E-2']],
-  ['He lets you choose a gift.', ['A library.', 'K3'], ['A workshop.', 'P3'], ['A fast ship, and no orders.', 'O-3'], ['The chair next to him.', 'A2 G2']],
-  ['You meet your new soldiers. They are tired, beaten and ashamed. You say:', ['“I am proud of you.”', 'C2 E2'], ['“From today, we will be perfect.”', 'P3 A1'], ['“Show me the records.”', 'S2 O1'], ['Nothing. I stand in the front line tomorrow.', 'D1 W2 E-1']],
-  ['One of them lied to save a friend.', ['I punish the lie and respect the reason.', 'O2 H1'], ['I would have done the same.', 'C2 O-1'], ['He is an example now. A bad one.', 'C-2 O2'], ['Good. Now I know who can lie.', 'H-3 S1']],
-  ['What do your soldiers say about you when you are not there?', ['“Fair. But I have never seen him laugh.”', 'O2 E-2'], ['“He would die for us.”', 'C2 D1'], ['“Nobody knows what he is thinking.”', 'H-3'], ['“Do not make him angry.”', 'R3']]
+[
+  ['A very important person asks you to sit down. What do you notice?', ['That he did not ask the others.', 'S1 G1 F-1'], ['That my chair is lower than his.', 'A2 G1'], ['That he looks tired.', 'C2 K1'], ['Nothing. I am already sitting.', 'D2 G-1']],
+  ['He says something nice about you.', ['I say thank you, and that is that.', 'E1 H1 G-1'], ['I wonder what it will cost.', 'F-2 S1'], ['I still know the exact words years later.', 'G2 F1'], ['I tell him what I would do better next time.', 'P2 H1']],
+  ['You get a task and no explanation.', ['I do it and ask afterwards.', 'D2 K1'], ['I ask first. The work will be better.', 'K1 H1 P1'], ['I do it in my own way.', 'O-1 A1 D-1'], ['I find out who else was asked.', 'S2 H-1']],
+  ['You may change one thing about your new home.', ['The place where people eat together.', 'E1 C1'], ['The lock.', 'H-1 O-1 E-1'], ['The broken thing that everyone has got used to.', 'P1 O1 R1'], ['Nothing yet. I want to know why it is like this.', 'K1 S1 R-1']],
+  ['You hear that somebody spoke badly about you.', ['I ask him about it today.', 'H2 R1'], ['I wonder if he is right.', 'P1 G-1 K1'], ['I am friendlier to him than before.', 'H-1 S2'], ['I wait. These things come out.', 'W2 G1']],
+  ['You meet thirty people in one evening. What do you remember the next day?', ['Two of them, very well.', 'E-1 C1 H1'], ['Who was standing next to whom.', 'S2 K1'], ['Nearly all the names.', 'E1 O1 A1'], ['The stupid thing I said.', 'G1 P1 W-1']],
+  ['You are given a team that does not want you.', ['I ask them what the last one did wrong.', 'K1 S1 C1'], ['I work longer than they do until they notice.', 'W1 D1 G1'], ['I change one thing on the first day.', 'A2 O1'], ['I find the one they all listen to.', 'S1 E1 H-1']],
+  ['You promised to say nothing. Now somebody asks you directly.', ['“I cannot answer that.”', 'D2 H1'], ['I say something else that is also true.', 'H-2 S1'], ['I tell them. This is not a game.', 'H1 C1 D-1'], ['“Why do you ask?”', 'K1 F-1 S1']],
+  ['You leave a place where you lived for a long time. The last thing you do:', ['I clean it.', 'O1 P1 D1'], ['I walk through it once more, alone.', 'F1 E-1'], ['I leave something for the next one.', 'C1 G-1'], ['Nothing. In my head I left weeks ago.', 'O-2 D-1']],
+  ['When do you begin to trust someone?', ['When they tell me something that makes them look bad.', 'H2 C1'], ['When they have kept their word many times.', 'D1 W1 F-1'], ['When I see that they do not need me.', 'O-1 F-1 E-1'], ['I cannot explain it. I just do.', 'F2 S-1']],
+  { m: [['I would rather be respected than liked.', 'A1 C-1 W1'], ['I would rather be right than fast.', 'P1 K1 R-1'], ['I would rather be busy than comfortable.', 'R1 W1 D1'], ['I would rather be surprised than prepared.', 'O-1 S-2 E1']] },
+  { m: [['I am slow to forgive.', 'G2 W1'], ['I am slow to decide.', 'K1 A-2 C1'], ['I am slow to trust.', 'F-2 H-1'], ['I am slow to give up.', 'W2 R1']] },
+  { m: [['I like it when there is a plan.', 'S1 O1'], ['I like it when it is quiet.', 'E-1 R-2'], ['I like it when it is a close race.', 'R1 A1 G1'], ['I like it when it means something.', 'F2 D1']] },
+  { m: [['Rules are there for a reason.', 'O2 D1'], ['There is always a second reason.', 'F-1 K1 H-1'], ['Most people mean well.', 'F1 C1 G-1'], ['Most people do not think.', 'C-2 A1 K1']] }
 ],
-[ // 3 war
-  ['A rich city refuses to join the Imperium.', ['I talk to them for as long as it takes.', 'C2 E1 R-2'], ['Their leader will not wake up tomorrow.', 'S2 H-1 C-1'], ['I surround it. They will open the gates in the end.', 'W3 S1'], ['One terrible night, so the next city does not refuse.', 'C-3 R1']],
-  ['The battle is over. Where do we find you?', ['With the wounded.', 'C3'], ['With the maps for tomorrow.', 'S3'], ['Going through my mistakes, one by one.', 'P3'], ['Where the drinks are.', 'E3 P-1']],
-  ['You find an alien library. The order is to burn it.', ['I burn it.', 'D2 K-2'], ['I read it first. Then I burn it.', 'K2 H-1'], ['I hide one book under my coat.', 'K2 O-1 D-1'], ['I burn it, and write down that it was wrong.', 'D2 H2']],
-  ['Your brother gets the parade for your victory.', ['Good for him.', 'G-3'], ['I know who did it. That is enough.', 'G-1 E-1 W1'], ['I say so. During the parade.', 'H2 R1 G1'], ['I clap, and add it to the list.', 'G3 H-1']],
-  ['What is the best way to win?', ['Before it starts.', 'S3'], ['Faster than they can think.', 'R1 O-2'], ['By not stopping.', 'W3'], ['With people who trust each other.', 'E2 C1']],
-  ['An order is stupid and will cost lives.', ['I obey, and tell him exactly how stupid it is.', 'D2 H2'], ['I change it quietly and report success.', 'H-2 S1 C1'], ['I refuse.', 'O-2 D-2 C1'], ['I obey. Somebody will pay for it later.', 'G2 D1']],
-  ['A poor world asks for your protection. It has nothing to give.', ['Of course.', 'C3 S-1'], ['Yes, if they accept the law.', 'O3'], ['I send someone good and move on.', 'S1 A1 E-1'], ['Weak worlds make a weak empire.', 'C-3 W1']],
-  ['What is on the wall of your cabin?', ['A painting. I may have made it.', 'P3 K1'], ['A map.', 'S2 A1'], ['Nothing.', 'E-1 W2 P-1'], ['Things that people gave me.', 'E1 C2']],
-  ['The war is almost won. What do you feel?', ['Relief. Now I can build something.', 'P2 O1 C1'], ['Fear. What am I without it?', 'R2 G1'], ['Suspicion. What will happen to us now?', 'F-2 S1'], ['Nothing special. There is always work.', 'D1 W2']]
+[
+  ['A long project is almost done. Someone finds a mistake at the very beginning.', ['Then we start again from there.', 'P2 W1'], ['How much does it really matter?', 'S1 R-1 P-1'], ['I thank him. That was not easy to say.', 'C1 G-1 H1'], ['I want to know who saw it earlier and said nothing.', 'F-1 G1 O1']],
+  ['Everyone is exhausted. One more hour would finish it.', ['We stop. Tomorrow is also a day.', 'C1 R-1 S1'], ['I send them home and finish it.', 'D1 W1 E-1'], ['I say something stupid, they laugh, and they stay.', 'E2 A1'], ['One hour. Then all of us can sleep.', 'O1 A1 C-1']],
+  ['There are two ways. One is ugly and safe. The other is beautiful and may fail.', ['The safe one.', 'D1 S1 P-1'], ['The beautiful one.', 'P1 R1 F1'], ['Who pays for it, if it fails?', 'C2 S1'], ['I do not believe that there are only two.', 'K2 O-1']],
+  ['You won. What is your first thought?', ['Who helped me?', 'C1 E1 G-1'], ['What is next?', 'A1 R1 W1'], ['That was too close.', 'S1 P1 F-1'], ['Do they know that it was me?', 'G2 A1']],
+  ['You lost. What is your first thought?', ['I saw it coming.', 'S1 G1 F-1'], ['Again.', 'R1 W2'], ['What did he do that I did not?', 'K2 G-1'], ['Is everyone all right?', 'C2 D1']],
+  ['You have to say no to somebody who needs help.', ['I say no and tell him why.', 'H2 O1'], ['I say no, and help him in a way he does not see.', 'C1 H-2'], ['I say yes, and regret it later.', 'C1 F1 A-1 S-1'], ['I say no. An explanation would sound like an excuse.', 'W1 H1 C-1']],
+  ['Someone else gets the praise for your idea.', ['The idea is out in the world. Good.', 'G-2 K1'], ['I will be careful with what I tell him.', 'H-2 S1'], ['“I am glad that you liked it,” I say, with everyone there.', 'H1 G1 E1'], ['I have better ones.', 'A1 P1 G-1']],
+  ['A free day with nothing planned.', ['I do nothing, and I do it well.', 'O-1 R-1 P-1'], ['In the evening I want to hold something I have made.', 'P2 W1'], ['I call someone I have not seen for a long time.', 'E1 C1 D1'], ['I start to read about one thing, and suddenly it is dark.', 'K2 E-1']],
+  ['A rule protects many people and hurts one person you know.', ['I pay for that one person myself. The rule stays.', 'D1 C1 O1'], ['The rule has to change.', 'O-1 A1 D-1'], ['I look the other way, once.', 'C1 H-1 O-1'], ['If I bend it for a friend, it is not a rule.', 'O2 C-1 H1']],
+  ['What makes you more tired than anything else?', ['People who do not finish things.', 'P1 O1 W1'], ['Being watched.', 'E-1 H-1 O-1'], ['Being polite.', 'H2 R1'], ['Waiting.', 'R2 W-1']],
+  { m: [['After an argument I go through it again for days.', 'G2 P1'], ['After an argument I feel better.', 'R1 H2'], ['After an argument I write first.', 'C1 E1 G-1'], ['After an argument I act as if nothing happened.', 'H-1 R-1 W1']] },
+  { m: [['My friends would say: reliable.', 'D2 O1'], ['My friends would say: funny.', 'E1 P-1 O-1'], ['My friends would say: intense.', 'R1 F1 P1'], ['My friends would say: hard to read.', 'H-2 K1']] },
+  { m: [['I am the one who reads all of it.', 'K1 P1 O1'], ['I am the one who asks why we do this at all.', 'K1 F-1 D-1'], ['I am the one who is still there at the end.', 'W2 D1'], ['I am the one who gets everyone to say yes.', 'E1 A2']] },
+  { m: [['I cannot stand waste.', 'O1 P1 S1'], ['I cannot stand pity.', 'W1 G1 C-1'], ['I cannot stand flattery.', 'H1 F-1 E-1'], ['I cannot stand people who cannot decide.', 'A1 R1 K-1']] }
 ],
-[ // 4 brothers
-  ['Dinner with all your brothers. Where do you sit?', ['In the middle, telling the story.', 'E3 A1'], ['Next to the one nobody talks to.', 'C3'], ['Near the door.', 'E-2 O-1'], ['Where our father can see me.', 'G2 D1']],
-  ['A brother shows you something he made. It is not good.', ['I tell him.', 'H3 C-1'], ['I find the one good thing about it.', 'C2 E1'], ['I show him how I would do it.', 'P2 G1'], ['I say it is great, and remember that he needs to hear it.', 'H-2 S1 E1']],
-  ['Two of your brothers start a real fight.', ['I step between them.', 'D1 W1 C1'], ['I bet on one.', 'E1 O-2'], ['I talk to each of them later, alone.', 'S2 H-1 E1'], ['Let them. It will be honest, at least.', 'R2 H1']],
-  ['A brother tells you a terrible secret about himself.', ['I will take it to my grave.', 'C2 H-1 D1'], ['I will keep it, and keep an eye on him.', 'S1 F-1 H-1'], ['I tell our father. It is too dangerous.', 'O2 D2 C-1'], ['I help him to solve it, and we tell nobody.', 'K2 C1 O-1']],
-  ['Which fault can you not forgive?', ['Lying.', 'H3'], ['Cruelty.', 'C3'], ['Weakness.', 'C-2 W2'], ['Stupidity.', 'K2 S1 C-1']],
-  ['Somebody says that you are your father’s favourite.', ['“He loves us all the same.”', 'G-2 C1'], ['“I would rather be useful than loved.”', 'D2 W1 E-1'], ['“Who said that, and why to you?”', 'S2 F-1'], ['I do not sleep that night. I am so happy.', 'G2 F1 E1']],
-  ['Two of your brothers have been erased. Nobody may talk about it.', ['I respect the silence.', 'D2 K-2'], ['I collect everything I can find, in secret.', 'K3 H-1'], ['I am afraid that I will be the third.', 'G2 H-1'], ['I say their names when I am alone.', 'C2 D-1 F1']],
-  ['What do your brothers come to you for?', ['Advice.', 'K1 S1 E1'], ['Something that has to be built.', 'P2 O1'], ['Something that nobody must know about.', 'H-3'], ['To be saved.', 'D1 R1 W1']],
-  ['A brother beats you in a fair fight.', ['I hug him.', 'E2 G-2'], ['I train for a year and tell nobody why.', 'P2 G1 H-1'], ['I explain that I would have won the war.', 'S2 G1'], ['Fair? Nothing is fair.', 'R1 F-2 G1']]
+[
+  ['Family dinner. The old argument starts again.', ['I change the subject.', 'E1 H-1 C1'], ['I clear the table.', 'E-1 D1 R-1'], ['This time I say it.', 'H2 R1'], ['I listen for what it is really about.', 'K1 C1 S1']],
+  ['Your brother is better than you at the thing you love.', ['I ask him to teach me.', 'G-2 K1'], ['I find a corner of it that belongs to me.', 'P1 O-1 G1'], ['I am proud, and it hurts. Both.', 'H1 C1 F1'], ['I practise while he sleeps.', 'W1 G1 H-1 R1']],
+  ['You inherit the thing that nobody wanted.', ['I take good care of it.', 'D2 P1'], ['I find out why nobody wanted it.', 'K1 S1 F-1'], ['I turn it into something else.', 'P1 O-1 K1'], ['I know somebody who would love it.', 'C1 E1 G-1']],
+  ['Someone you love is about to make a big mistake.', ['I say it once, clearly.', 'H2 R-1'], ['I will be there when it goes wrong.', 'D1 W1 C1'], ['I quietly make sure that they will not fall too far.', 'S1 H-1 C1'], ['I do everything to stop it.', 'R1 A1 C1']],
+  ['A group photo. Where are you?', ['Behind the camera.', 'E-1 P1 G-1'], ['At the edge, already half gone.', 'O-2 E-1'], ['In the middle. Somebody pulled me there.', 'E2 A1'], ['Wherever there is a gap.', 'D1 G-1 O1']],
+  ['Whom do you envy, a little?', ['People who can sleep through anything.', 'R1 P1 S1'], ['People who are loved without working for it.', 'G2 D1'], ['People who are sure.', 'K1 F-1 A-1'], ['People who can just leave.', 'D2 W1 O1']],
+  ['An old friend writes after ten years. He needs something.', ['Of course he does. What is it?', 'C1 F-1 E1'], ['I help, and I do not mention the ten years.', 'D1 G-1 H-1'], ['I help, and I do mention them.', 'H1 G1 D1'], ['I read it twice and answer tomorrow.', 'R-1 S1 E-1']],
+  ['What would the people at home complain about?', ['That I always know better.', 'K1 A1 P1'], ['That I do not say when something is wrong.', 'H-1 W1 D1'], ['That I disappear.', 'O-1 E-1 D-1'], ['That I take everything to heart.', 'F1 G1 R1']],
+  ['Two people you like want you to decide who is right.', ['No. I will not do that.', 'A-1 O-1 W1'], ['I decide, and one of them will be angry with me.', 'O1 A1 H1'], ['In the end both of them think that they have won.', 'S2 E1 H-1'], ['Each of them has to explain the other one’s side first.', 'K1 O1 S1']],
+  ['A present for somebody important.', ['I make it.', 'P2 C1'], ['I wrote the idea down months ago.', 'S1 O1 D1'], ['I buy it on the way. It is always the right thing.', 'E1 S-2'], ['I ask what they need.', 'H1 P-1 C1']],
+  { m: [['It would hurt to hear: “You were never really here.”', 'D1 C1 W1'], ['It would hurt to hear: “You were wrong the whole time.”', 'P1 K1 F1'], ['It would hurt to hear: “We managed well without you.”', 'G2 A1'], ['It would hurt to hear: “You are just like the others.”', 'O-1 G1 P1']] },
+  { m: [['I would be a good editor.', 'P1 H1 K1'], ['I would be a good night guard.', 'W1 E-1 D1'], ['I would be a good negotiator.', 'S1 E1 H-1'], ['I would be a good mountain guide.', 'C1 A1 O-1']] },
+  { m: [['In a group I speak last.', 'S1 R-1 H-1'], ['In a group I laugh first.', 'E2 R1'], ['In a group I bring the food.', 'C1 D1 A-1'], ['In a group I leave early.', 'O-1 E-1']] },
+  { m: [['People can change.', 'F1 C1 G-1'], ['People show you once who they are. Once is enough.', 'F-1 G1 C-1'], ['People need a reason.', 'S1 A1 K1'], ['People need a rest.', 'C1 R-1 A-1']] }
 ],
-[ // 5 temptation
-  ['A voice in the Warp offers what you want most. What does it offer?', ['To finally be seen.', 'G3'], ['To know everything.', 'K3'], ['An end to everyone’s pain.', 'C2 F1'], ['To belong to nobody.', 'O-3 D-1']],
-  ['How do you answer the voice?', ['I do not talk to voices.', 'D1 W2 K-1'], ['I ask for its name.', 'K2 F1'], ['I pretend to agree.', 'H-3 S1'], ['I listen. What harm can it do?', 'S-2 D-1 K1']],
-  ['You learn that your father lied to you about the gods.', ['He wanted to protect us.', 'D2 C1'], ['Then what else did he lie about?', 'F-2 G1 D-1'], ['I am almost glad. I always believed.', 'F3'], ['Everyone lies. The question is what for.', 'H-2 S1']],
-  ['Your soldiers are changing into something terrible. The only cure comes from the dark.', ['I take it.', 'C1 D-2 S-1'], ['I end it for them myself.', 'W1 D2 R1'], ['We endure it.', 'W3'], ['I find another cure, and I do not care how long it takes.', 'K3 P1']],
-  ['Your best friend joins the rebellion and invites you.', ['I go to him and try to bring him back.', 'C2 E1 F1'], ['I strike first.', 'R2 S1 C-1'], ['I ask what he is offering.', 'A2 D-2 S1'], ['I believe nobody. I go and look for myself.', 'K2 O-1 F-1']],
-  ['What would be a good reason to rebel?', ['Freedom.', 'O-3'], ['We were used.', 'G3'], ['I would do it better.', 'A3'], ['There is none.', 'D3']],
-  ['You burned a city by mistake.', ['I carry it forever and try to be better.', 'C2 H1'], ['It is done. I learn from it and move on.', 'W2 S1 C-1'], ['Somebody gave me wrong information. I will find him.', 'R2 G1'], ['Nobody will ever know.', 'H-3']],
-  ['A prophet tells you how you will die.', ['I ask for details. I can work with that.', 'S2 K1 F-1'], ['I use the time I have to be kind.', 'C2 F1 G-1'], ['I laugh and buy him a drink.', 'E2 O-1 F-1'], ['I think about it every single night.', 'F1 R1 E-2']],
-  ['What would really break you?', ['Losing the people I love.', 'C2 E1'], ['Finding out that it was all for nothing.', 'F2 D1'], ['Being laughed at.', 'G3 P1'], ['A cage.', 'O-2 R2']]
+[
+  ['You are offered something you have wanted for years. One condition: do not ask why.', ['Why?', 'K2 H1'], ['No.', 'F-1 D1 W1'], ['I take it. I will find out soon enough.', 'S-1 D-1 K1'], ['I ask for one day, and use it.', 'S2 H-1']],
+  ['You did the right thing, and nobody believes you.', ['I know it. That has to be enough.', 'W1 G-1 E-1'], ['I collect the evidence.', 'S1 P1 G1'], ['It eats me up.', 'G2 R1'], ['I explain it again, more slowly.', 'E1 R-1 H1']],
+  ['Which of these would you rather not know?', ['The day of my death.', 'F1 S-1 C1'], ['What they say when I leave the room.', 'G2 E1'], ['If it was worth it.', 'D1 F1 W1'], ['I want to know all three.', 'K2 F-1']],
+  ['You can undo one thing from your past.', ['Something I said.', 'R1 C1 H1'], ['Something I did not say.', 'H-1 E-1 C1'], ['Something I agreed to.', 'O-1 D1 F-1'], ['No. I would be somebody else.', 'W1 G-1 C-1']],
+  ['You are really angry. How would I know?', ['You would not.', 'H-2 W1'], ['I become very polite.', 'S1 H-1 O1'], ['Something in the house gets repaired, very loudly.', 'P1 R1 E-1'], ['Oh, you would know. Five minutes later it is over.', 'R2 G-1 H1']],
+  ['Suddenly you have power over the people who once hurt you.', ['I do nothing. I let them think about it.', 'G2 C-1 H-1'], ['They are treated like everyone else. That is my answer.', 'O2 G-1'], ['I ask them why.', 'K1 H1 C1'], ['I make sure that they can never do it again.', 'R1 A1 C-1']],
+  ['Everybody says that it cannot be done.', ['Then nobody has tried it properly.', 'P1 A1 K1'], ['Maybe they are right. I look at the numbers.', 'S1 R-1 F-1'], ['Good. Then nobody will be in my way.', 'O-1 D-1 E-1'], ['I know somebody who knows somebody.', 'E2 F1']],
+  ['Something you believed in turns out to be partly wrong.', ['Which part?', 'K1 S1 P1'], ['I keep the part that is true.', 'F1 W1 G-1'], ['Then I do not trust the rest of it either.', 'F-2 D-1'], ['I do not tell the others yet.', 'H-2 C1']],
+  ['You were alone for three weeks. Now it is over.', ['I have a new routine.', 'O1 W1 E-1'], ['I cannot stop talking.', 'E2 H1'], ['Already?', 'E-2 K1'], ['I have built something strange.', 'P1 K1 O-1']],
+  ['A stranger looks at you for five minutes and describes you perfectly.', ['I laugh.', 'E1 G-1 H1'], ['I want to know how he does it.', 'K2 S1'], ['I will be more careful from now on.', 'H-2 F-1'], ['I am relieved, and I do not know why.', 'G1 F1 E-1']],
+  { m: [['I hide it when I am tired.', 'D1 W1 A1'], ['I hide it when I care.', 'E-1 C1 H-1'], ['I hide it when I am bored.', 'K1 C-1 S1'], ['I hide it when I am proud of something.', 'P1 G1 F-1']] },
+  { m: [['I would rather owe nobody anything.', 'O-1 D-1 W1'], ['I would rather have people owe me something.', 'A1 S1 C-1'], ['I would rather be needed.', 'D1 C1 G1'], ['I would rather be forgotten.', 'A-2 G-1 E-1']] },
+  { m: [['My bad habit: I test people.', 'F-1 C-1 H-1'], ['My bad habit: I rescue people.', 'C1 A1 D1'], ['My bad habit: I correct people.', 'P1 H1 O1'], ['My bad habit: I avoid people.', 'E-2 R-1']] },
+  { m: [['I like to be right.', 'K1 P1 G1'], ['I like to be first.', 'A1 R1 D-1'], ['I like to be asked.', 'G1 D1 C1'], ['I like to be gone.', 'O-2 E-1']] }
 ],
-[ // 6 last day
-  ['The Palace is surrounded. Where are you?', ['At the gate.', 'D2 W2'], ['In the war room.', 'S2 O1'], ['Outside, behind their lines.', 'O-2 R1 S1'], ['With the people who cannot fight.', 'C3']],
-  ['You can save millions, if you let thousands die. They do not know.', ['I do it and tell nobody.', 'S2 H-2 C-1'], ['I tell them, and ask them to stay.', 'H3 F1'], ['I stay with them.', 'C2 D1 W1'], ['I look for another way until the last second.', 'K2 C1 P1']],
-  ['Your worst enemy is on the ground in front of you.', ['I finish it.', 'R2 C-2'], ['I let him speak.', 'K2 R-1'], ['He will stand in front of a judge.', 'O3'], ['I forgive him.', 'C2 G-3']],
-  ['Your soldiers begin to pray to the Emperor. He has forbidden it.', ['I stop them.', 'O2 F-2 D1'], ['I let them. They need it.', 'C2 O-1'], ['I pray too.', 'F3'], ['Interesting. Does it work?', 'K3']],
-  ['Somebody has to sit on the Throne. It will kill him.', ['I sit down.', 'D2 G-2 W1'], ['I check if there is really no other way. Then I sit down.', 'K1 S1 D1'], ['I find someone who wants to be a hero.', 'H-1 C-2 A1'], ['No. I will die standing, with a weapon.', 'R3']],
-  ['The traitor was your best friend. What do you say to him?', ['“I would have helped you.”', 'C2 E1'], ['“Look at what you have done.”', 'H1 O1 R1'], ['“You were right about some things.”', 'H2 K1 D-1'], ['Nothing.', 'E-2 W2']],
-  ['It is over, and you are alive.', ['I write everything down, all of it.', 'K2 H1 O1'], ['I build a house for somebody.', 'P2 C2'], ['Some of them got away. I go after them.', 'R2 D1'], ['I leave, and I do not say where.', 'O-2 E-2']],
-  ['They want to build a statue of you.', ['If it is a good one.', 'P2 G1'], ['Put the names of the dead on it instead.', 'C2 G-2'], ['The main square would be nice.', 'A2 G2'], ['No.', 'E-2 W1 G-1']],
-  ['In ten thousand years, how should they remember you?', ['“He held.”', 'D2 W2'], ['“He understood.”', 'K3'], ['“He cared.”', 'C3'], ['“He changed everything.”', 'A3']]
+[
+  ['There is a fire. Everyone is outside. What do you do?', ['I count them again.', 'D1 O1 S1'], ['I go back for the thing I was working on.', 'P2 R1'], ['I go back for something that somebody else would cry about.', 'C2 R1'], ['I watch it burn. It is only a house.', 'G-1 W1 O-1']],
+  ['The last night before something terrible.', ['I write something down.', 'F1 K1 E-1'], ['I check everything one more time.', 'P1 O1 S1'], ['I sit with the others, and we talk nonsense.', 'E2 C1'], ['I sleep.', 'W1 R-1 F-1']],
+  ['Somebody has to stay behind. Nobody says anything.', ['I count to three. Then I say something.', 'D1 W1 C1'], ['What exactly is the job?', 'S1 K1 F-1'], ['I look around to see who is looking at me.', 'E1 A1 G1'], ['I have already put down my bag.', 'D1 R1 G-1']],
+  ['They tell you that everything was somebody else’s plan, from the start.', ['Was it a good plan?', 'K1 S1 C1'], ['So nothing that I did was mine?', 'G2 P1 O-1'], ['I had a feeling.', 'F-1 S1 H-1'], ['Maybe. I still did it.', 'D1 W1 G-1']],
+  ['After the storm. What do you repair first?', ['The roof.', 'S1 D1 W1'], ['The table.', 'E1 C1'], ['The radio.', 'K1 A1'], ['The thing that I broke myself.', 'H1 P1 O1']],
+  ['Someone thanks you for a good deed. You did it for selfish reasons.', ['I tell him.', 'H2 R1'], ['I say: you are welcome.', 'S1 H-1 C-1'], ['It bothers me for the rest of the day.', 'P1 C1 G1'], ['I do something else for him, and this time I mean it.', 'C1 D1 F1']],
+  ['Which sentence would you keep?', ['“It was good enough.”', 'P-2 G-1'], ['“It was mine.”', 'G1 O-1 D-1'], ['“It was necessary.”', 'C-1 D1 S1'], ['“It was beautiful.”', 'P1 F1 E1']],
+  ['You meet yourself as a child. What do you say?', ['Nothing. I would not have listened.', 'O-1 F-1 H1'], ['“It was not your fault.”', 'C1 G1 F1'], ['“Start earlier.”', 'A1 S1 P1'], ['“You are going to be all right.”', 'E1 F1 G-1']],
+  ['They ask you to tell what really happened.', ['I tell it as it was, with the ugly parts.', 'H2 O1'], ['I tell it so that it helps them.', 'E1 C1 H-1'], ['I let the others tell it.', 'A-2 G-1'], ['I begin with the part that nobody knows.', 'K1 A1 S1']],
+  ['The door closes behind you. What is on your side?', ['Quiet.', 'E-1 R-1'], ['Work.', 'W1 D1 P1'], ['People.', 'E1 C1'], ['I do not know yet. Good.', 'K1 O-1 S-1']],
+  { m: [['Please do not wait for me.', 'O-1 D-1 A-1'], ['Please do not forget me.', 'G2 E1'], ['Please do not follow me.', 'E-1 H-1 C1'], ['Please do not thank me.', 'D1 G-1 H1']] },
+  { m: [['I am proud when it holds.', 'P1 W1 D1'], ['I am proud when it works without me.', 'C1 G-1 O1'], ['I am proud when the others see it too.', 'E1 G1 F1'], ['I am proud when I have understood it.', 'K2 E-1']] },
+  { m: [['Sometimes I think that I am too soft.', 'C2 A-1'], ['Sometimes I think that I am too cold.', 'C-1 S1 E-1'], ['Sometimes I think that I am too loud.', 'R1 E1 H1'], ['Sometimes I think that I am too late.', 'P1 K1 A-1']] },
+  { m: [['People think I am not listening.', 'O-1 K1 E-1'], ['People think I am angry.', 'H1 W1 E-1'], ['People think I am fine.', 'D1 H-1 W1'], ['People think I have a plan.', 'A1 E1 S-1']] }
 ]
 ];
 
