@@ -38,5 +38,5 @@ const Sound = (() => {
     send(v, .35); beds.push({ v, ns });
   };
   const hush = (d = 1) => { if (!ctx) return; const at = ctx.currentTime; for (const b of beds) { b.v.gain.cancelScheduledValues(at); b.v.gain.setValueAtTime(b.v.gain.value, at); b.v.gain.linearRampToValueAtTime(.0001, at + d); b.ns.forEach(n => { try { n.stop(at + d + .1); } catch {} }); } beds = []; };
-  return { init, bed, hush, ...S, set(v) { on = v; if (out) out.gain.linearRampToValueAtTime(v ? .85 : .0001, ctx.currentTime + .2); if (v && ctx) ctx.resume(); }, get on() { return on; }, pause: () => ctx?.suspend(), resume: () => ctx?.resume(), get ctx() { return ctx; }, get out() { return out; } };
+  return { init, bed, hush, tone, noise, ...S, set(v) { on = v; if (out) out.gain.linearRampToValueAtTime(v ? .85 : .0001, ctx.currentTime + .2); if (v && ctx) ctx.resume(); }, get on() { return on; }, pause: () => ctx?.suspend(), resume: () => ctx?.resume(), get ctx() { return ctx; }, get out() { return out; } };
 })();

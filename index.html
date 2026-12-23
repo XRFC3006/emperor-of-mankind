@@ -30,6 +30,13 @@
 <dialog id="find" aria-label="Search the site"><form method="dialog"><input id="fq" type="search" placeholder="Search people, worlds, ships, events" aria-label="Search the site" autocomplete="off"><button id="fx" type="button" class="btn">Close</button></form><div id="fr"></div></dialog>
 <dialog id="film" aria-label="The story, slide by slide"><div class="stage"><canvas id="fa"></canvas><canvas id="fb"></canvas><canvas id="ffx" class="fx"></canvas></div><div class="cap" id="cap" aria-live="polite"></div>
 <div class="ctl"><button id="fprev" type="button">Back</button><button id="fplay" type="button">Pause</button><button id="fnext" type="button">Next</button><div class="pr"><i id="fp"></i></div><span class="n" id="fn"></span><button id="fclose" type="button">Close</button></div></dialog>
+<dialog id="show" aria-label="The Emperor's story, with moving pictures and sound">
+<div class="sh-stage" aria-hidden="true"><canvas id="sh-sky"></canvas><canvas id="sh-mid"></canvas><canvas id="sh-front"></canvas><i id="sh-dark"></i><canvas id="sh-fx"></canvas><i id="sh-shade"></i><div id="sh-slam"></div><i id="sh-flash"></i></div>
+<p id="sh-title"></p><p id="sh-line" aria-live="polite"></p>
+<div id="sh-start"><div><h2>The story of the Emperor</h2><p>Sixteen scenes, about four minutes. Turn the sound up and dim the lights.</p><p class="warn">There are flashes of light and loud moments. If flashing light is a problem for you, press “Soft light” first.</p><div class="btns"><button id="sh-loud" class="btn on" type="button">Play with sound</button><button id="sh-quiet" class="btn alt2" type="button">Play without sound</button></div></div></div>
+<div id="sh-end"><div class="btns"><button id="sh-read" class="btn on" type="button">Read the full story</button><button id="sh-test" class="btn alt2" type="button">Who would you be?</button><button id="sh-again" class="btn alt2" type="button">Play again</button></div></div>
+<div class="sh-ctl"><button id="sh-prev" type="button">Back</button><button id="sh-play" type="button">Pause</button><button id="sh-next" type="button">Next</button><span id="sh-n"></span><button id="sh-snd" type="button">Sound on</button><button id="sh-soft" type="button">Full light</button><button id="sh-close" type="button">Close</button></div>
+<div class="sh-pr"><i id="sh-bar"></i></div></dialog>
 <script src="js/scenes.js"></script>
 <script src="data/legions.js"></script>
 <script src="data/primarchs.js"></script>
@@ -40,5 +47,7 @@
 <script src="data/test.js"></script>
 <script src="js/test.js"></script>
 <script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/show.js"></script>
 </body>
 </html>
