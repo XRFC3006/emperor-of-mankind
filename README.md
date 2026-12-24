@@ -1,6 +1,6 @@
 # The Emperor of Mankind
 
-The whole history of the Emperor from Warhammer 40,000, told as a website: twelve painted chapters, his twenty sons, their Legions, the people around him, a chronicle in strict order, a live show with sound, an arena where every brother fights every brother, a map with planets to turn in your hand, and a personality test with 96 questions, twelve of them with pictures.
+The whole history of the Emperor from Warhammer 40,000, told as a website: twelve painted chapters, his twenty sons, their Legions, the people around him, a chronicle in strict order, a live show with sound, an arena where every brother fights every brother, a map with planets to turn in your hand, and a personality test in five chapters that asks who you really are.
 
 **Open it:** https://xrfc3006.github.io/emperor-of-mankind/
 

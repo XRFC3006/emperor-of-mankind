@@ -98,4 +98,3 @@ const PICTURES = [
       ['The river where I started.', 'G-1 C1 R-1', { sc: 'anatolia' }], ['Something that I built, and it still stands.', 'P1 O1 G1', { sc: 'golden' }], ['The hall, with everybody in it.', 'E1 D1 C1', { sc: 'court2' }],
       ['Something that nobody has seen before me.', 'K2 F1', { sc: 'scatter' }], ['The last of my enemies, lying down.', 'G1 C-1 R1', { sc: 'istvaan5' }], ['An empty chair.', 'A-2 O-1', { sc: 'court' }] ] } ]
 ];
-PICTURES.forEach((p, i) => QUESTIONS[i].push(...p));
