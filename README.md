@@ -44,8 +44,7 @@ There is nothing to install or build. Open `index.html` in a browser.
 - `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `heresy.js`, `library.js`, `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
 - `data/site.js` has the settings for visitor comments
 - `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy
-- `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/test.js` scores the personality test
-- `js/talk.js` reads votes and comments, `js/social.js` builds the debates, `js/heresy.js` the battles, `js/library.js` the library
+- `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound live (there are no audio files)
 - `js/test.js` scores the personality test
 - `js/app.js` builds the pages
 - `css/` holds the look and the fonts (Cinzel and Barlow, both under the SIL Open Font License)
