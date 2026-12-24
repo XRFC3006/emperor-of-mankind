@@ -27,7 +27,7 @@ That would need a small database. It is not switched on. See `COMMENTS.md`.
 There is nothing to install or build. Open `index.html` in a browser.
 
 - `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `planets1.js` and `planets2.js` (the long texts of the worlds), `ties.js` (what connects the worlds), `heresy.js`, `library.js` with `deep1.js` to `deep3.js` (the long texts of the library), `sources.js` (books, games and links), `people2.js`, `tunes.js` (the music of each page), `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
-- `data/arsenal.js` holds the big arsenal, `data/shelf1.js` and `data/shelf2.js` the pages of the books, games and videos, `data/people2.js` more people, `data/father.js` the Emperor in the arena
+- `data/arsenal.js` holds the big arsenal, `data/shelf1.js` and `data/shelf2.js` the pages of the books, games and videos, `data/people2.js` more people, `data/father.js` the Emperor in the arena, `data/ground.js` the 26 places where they fight, with the rule of each place and who is at home there
 - `data/site.js` has the settings for visitor comments and for the visit counter
 - `js/marks.js` counts visits and keeps the saved pages, `js/deeds.js` draws the five numbers on the first page
 - `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy, `js/ties.js` finds the connections between worlds
