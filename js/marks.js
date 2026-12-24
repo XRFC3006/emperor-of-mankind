@@ -24,6 +24,10 @@ const Visits = (() => {
     async enter(k) { const o = own[k], now = Date.now(), fresh = !o || now - o[1] > 18e5, before = o ? [...o] : null; if (fresh) own[k] = [(o?.[0] || 0) + 1, now]; else o[1] = now; keep('emperor-visits', own); if (live && (fresh || !all[k] || now - all[k][1] > 6e5)) await ask(k, fresh); return before; },
     /* many pages at once, step by step. stop() is asked again and again whether somebody still wants to know */
     async load(keys, step, stop, max = 1e4) { if (!live) return; const old = keys.filter(k => !all[k] || Date.now() - all[k][1] > DAY).slice(0, max); let n = 0; for (let i = 0; i < old.length; i += 24) { if (stop() || bad >= 3) return; await Promise.all(old.slice(i, i + 24).map(k => ask(k))); n = Math.min(old.length, i + 24); step(n, old.length); } },
+    /* for the votes: add one, or ask how many there are. since: a number that is older than this is asked again */
+    async tick(k) { const t = Date.now(); await ask(k, true); return !!all[k] && all[k][1] >= t; },
+    async sum(keys, old = 6e4) { if (!live) return null; await Promise.all(keys.filter(k => !all[k] || Date.now() - all[k][1] > old).map(k => ask(k))); return keys.every(k => all[k]) ? keys.map(k => all[k][0]) : null; },
+    peek: keys => live && keys.every(k => all[k]) ? keys.map(k => all[k][0]) : null,
     missing: keys => live ? keys.filter(k => !all[k]).length : 0,
     forget() { for (const k in own) delete own[k]; keep('emperor-visits', own); }
   };
