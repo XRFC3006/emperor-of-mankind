@@ -1,16 +1,18 @@
 # Visitor comments
 
-The arena has a comment box under every fight. It works in one of two ways.
+Visitors can vote, comment, send theories and ask questions. This works in one of two ways. **Only the first one is switched on.**
 
 ## 1. With GitHub (this is how it works now)
 
-A visitor writes a comment and presses "Post it". A GitHub page opens with the text already filled in, and the visitor presses "Create". The comment is then an Issue in this repository, and the site shows it to everyone.
+A visitor writes a comment and presses "Post it". A GitHub page opens with the text already filled in, and the visitor presses "Create". The comment is then an Issue in this repository, and the site shows it to everyone. This costs nothing.
 
 - A visitor needs a free GitHub account.
 - To hide a comment, close its Issue. To delete it for good, delete the Issue.
 - The site finds the comments by the end of the title, for example `[fight-9-12]`. Please don't change that part.
 
-## 2. With a small database (nobody needs an account)
+## 2. An idea for later: a small database (nobody needs an account)
+
+This is **not** switched on, and nothing of this project is stored there. Look at the prices of the provider first. So far it only covers the comments in the arena and simple votes, not the visitors' own questions and theories.
 
 1. Make a free account at supabase.com and create a project.
 2. Open the SQL editor, paste everything from `comments.sql` and press Run.

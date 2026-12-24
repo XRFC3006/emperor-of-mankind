@@ -1,6 +1,6 @@
 # The Emperor of Mankind
 
-The whole history of the Emperor from Warhammer 40,000, told as a website: twelve painted chapters, his twenty sons, their Legions, the people around him, a chronicle in strict order, a live show with sound, an arena where every brother fights every brother, a map with planets to turn in your hand, and a personality test in five chapters that asks who you really are.
+The whole history of the Emperor from Warhammer 40,000, told as a website: twelve painted chapters, his twenty sons, the Horus Heresy battle by battle, a chronicle in strict order, a live show with sound, a duel game, a map with Terra in the middle, a library, a hard personality test, and a place where fans vote and argue.
 
 **Open it:** https://xrfc3006.github.io/emperor-of-mankind/
 
@@ -12,31 +12,40 @@ The whole history of the Emperor from Warhammer 40,000, told as a website: twelv
 | The show | Press "Play the story" on the home page. Sixteen scenes with movement, light and sound, about four minutes |
 | Emperor | His names, powers, plan and mistakes |
 | Chronicle | Every event in order. Search it, filter it by Legion, or play it |
-| Primarchs, Legions, People | One page each, with two forms for the fallen sons |
-| Map | A moving galaxy with 40 worlds. Press one to fly there, turn it, and read what happened |
-| Compare | Two Primarchs side by side |
-| Arena | 18 brothers in 28 forms, 153 pairs, 33 fights from the books. Watch, or fight yourself. Visitors can leave their theories |
-| Search | The magnifying glass at the top, or the / key |
-| Theories | Famous fan theories, with the case for and against. Visitors can add their own and edit the others in their browser, and suggest them for everyone through an issue here |
-| Test | Who would you be? 39 possible results |
+| Heresy | 17 great battles, step by step. Seven of them have a plan that moves. Where every Legion was |
+| Map | Terra is the middle. 52 worlds with their distance in light years and kilometres, before and after the Great Rift |
+| Primarchs, Legions, People | One page each, with two forms for the fallen sons. Two Primarchs can be compared |
+| Arena | 18 brothers in 28 forms. Watch 153 pairs and 33 fights from the books, or fight a real duel yourself |
+| Debates | 20 questions to vote on, a question of the week, theories, and ideas for the site. Visitors can ask their own questions |
+| Library | Factions, chapters, heroes, weapons, words, 64 Heresy novels, first books, official videos, sources |
+| Test | Five chapters with eight questions, and a glimpse of somebody after each one. 39 possible results |
+| Search | The magnifying glass at the top, or the / key. It forgives typing mistakes and shows what belongs together |
+
+## What visitors send
+
+Votes, comments, theories, questions and ideas arrive under **Issues**, and the site shows them to everybody. Nobody can change the site this way.
+
+- To hide something, close its Issue. To bring it back, open it again.
+- The site finds everything by the end of the title, for example `[debate-tau]` or `[theory-new]`. Please don't change that part.
+- One GitHub account has one vote for each question. The newest one counts.
 
 ## Accepting a suggested theory
 
-Suggestions arrive under **Issues**. To accept one, open `data/people.js`, find `const THEORIES`, and add or change an entry there. Then close the issue.
+A theory from a visitor stands on the Theories page by itself. To make it one of the fixed ones, open `data/people.js`, find `const THEORIES`, and add or change an entry there. Then close the issue.
 
-## Comments in the arena
+## Comments without an account
 
-See `setup/COMMENTS.md`. Right now comments arrive as Issues. Close an Issue to hide the comment. The same file explains how to let people comment without an account.
+That would need a small database. It is not switched on. See `setup/COMMENTS.md`.
 
 ## How to change it
 
 There is nothing to install or build. Open `index.html` in a browser.
 
-- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `fights.js`, `worlds.js`, `test.js`, and the picture questions with their drawings in `pictures.js`
+- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `heresy.js`, `library.js`, `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
 - `data/site.js` has the settings for visitor comments
 - `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy
-- `js/show.js` runs the show, `js/arena.js` the fights, `js/sound.js` makes every sound live (there are no audio files)
-- `js/talk.js` reads and posts comments
+- `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound live (there are no audio files)
+- `js/talk.js` reads votes and comments, `js/social.js` builds the debates, `js/heresy.js` the battles, `js/library.js` the library
 - `js/test.js` scores the personality test
 - `js/app.js` builds the pages
 - `css/` holds the look and the fonts (Cinzel and Barlow, both under the SIL Open Font License)

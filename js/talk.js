@@ -1,22 +1,33 @@
-/* Visitor comments. Two ways to post, chosen in data/site.js:
-   1. a small database (no account needed, the owner approves each comment), or
-   2. GitHub Issues (a visitor needs a free GitHub account, a comment is visible at once, the owner hides it by closing the issue). */
+/* What visitors write and vote. Everything is kept in the GitHub Issues of this project: open issues whose title ends in [topic] are shown to everybody.
+   A visitor needs a free GitHub account to post. The owner hides something by closing the issue. Nobody can change the site itself this way.
+   Later a small database can take over: fill in data/site.js and nothing else changes. */
 const Talk = (() => {
-  const C = SITE.comments, db = !!(C.url && C.key), REPO = `https://github.com/${SITE.repo}`, base = C.url.replace(/\/+$/, ''), KEY = 'emperor-comments', head = { apikey: C.key, Authorization: `Bearer ${C.key}` };
-  const cut = (x, n) => String(x ?? '').replace(/\r/g, '').slice(0, n); let mine = [], got = null, when = 0;
-  try { mine = (JSON.parse(localStorage.getItem(KEY)) || []).filter(m => m && m.topic && m.text).map(m => ({ id: +m.id || 0, topic: cut(m.topic, 40), win: cut(m.win, 40), text: cut(m.text, 1200), at: +m.at || 0 })); } catch {}
+  const C = SITE.comments, db = !!(C.url && C.key), REPO = `https://github.com/${SITE.repo}`, API = `https://api.github.com/repos/${SITE.repo}`, base = C.url.replace(/\/+$/, ''), KEY = 'emperor-comments', head = { apikey: C.key, Authorization: `Bearer ${C.key}` };
+  const cut = (x, n) => String(x ?? '').replace(/\r/g, '').slice(0, n); let mine = [], got = null, when = 0, busy = null;
+  try { mine = (JSON.parse(localStorage.getItem(KEY)) || []).filter(m => m && m.topic && (m.text || m.win)).map(m => ({ id: +m.id || 0, topic: cut(m.topic, 80), win: cut(m.win, 60), text: cut(m.text, 1200), at: +m.at || 0 })); } catch {}
+  try { const s = JSON.parse(sessionStorage.getItem('emperor-issues')); if (s && Array.isArray(s.l) && Date.now() - s.t < 18e4) { got = s.l; when = s.t; } } catch {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); return true; } catch { return false; } };
-  /* all open issues whose title starts with [comment:topic], read once every three minutes */
-  const issues = async fresh => {
-    if (got && !fresh && Date.now() - when < 18e4) return got; const r = await fetch(`https://api.github.com/repos/${SITE.repo}/issues?state=open&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error('GitHub answered ' + r.status);
-    got = (await r.json()).filter(i => !i.pull_request).map(i => { const m = /\[([a-z]+-[a-z0-9-]+)\]\s*$/.exec(i.title || ''); if (!m) return null; const body = cut(i.body, 3000), w = /^Winner: *(.+)$/m.exec(body); return { topic: m[1], who: i.user?.login || 'A visitor', win: w ? cut(w[1].trim(), 40) : '', text: cut(body.replace(/^Winner: *.+$/m, '').trim(), 1200), at: Date.parse(i.created_at), link: i.html_url }; }).filter(x => x && x.text); when = Date.now(); return got;
+  const parse = i => {
+    const m = /^([\s\S]*?)\s*\[([a-z]+-[a-z0-9-]+)\]\s*$/.exec(i.title || ''); if (!m || i.pull_request) return null; const body = cut(i.body, 4000), w = /^(?:Winner|Vote): *(.+)$/m.exec(body), text = cut(body.replace(/^(?:Winner|Vote): *.+$/m, '').trim(), 2400);
+    return { n: i.number, title: cut(m[1].trim(), 140), topic: m[2], who: cut(i.user?.login || 'A visitor', 40), win: w ? cut(w[1].trim(), 60) : '', text, at: Date.parse(i.created_at) || 0, link: String(i.html_url || ''), up: i.reactions?.['+1'] | 0, down: i.reactions?.['-1'] | 0, ans: i.comments | 0 };
   };
+  const ask = async path => { const r = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error('GitHub answered ' + r.status); return r.json(); };
+  /* everything at once, at most every three minutes. GitHub allows 60 questions an hour without an account */
+  const all = fresh => {
+    if (got && !fresh && Date.now() - when < 18e4) return Promise.resolve(got); if (busy) return busy;
+    return busy = (async () => { const l = []; for (let p = 1; p <= 5; p++) { const a = await ask(`/issues?state=open&per_page=100&page=${p}`); l.push(...a); if (a.length < 100) break; } got = l.map(parse).filter(Boolean); when = Date.now(); try { sessionStorage.setItem('emperor-issues', JSON.stringify({ t: when, l: got })); } catch {} return got; })().finally(() => { busy = null; });
+  };
+  /* one vote for each account: the newest one counts */
+  const count = l => { const by = {}; for (const x of l.slice().sort((a, b) => a.at - b.at)) if (x.win) by[x.who.toLowerCase()] = x.win; const o = {}; for (const w of Object.values(by)) o[w] = (o[w] || 0) + 1; return o; };
+  const url = (title, topic, body) => `${REPO}/issues/new?title=${encodeURIComponent(`${title} [${topic}]`)}&body=${encodeURIComponent(body)}`;
   return {
-    db, mine: topic => mine.filter(m => m.topic === topic),
-    async list(topic, fresh) { if (!db) return (await issues(fresh)).filter(i => i.topic === topic); const r = await fetch(`${base}/rest/v1/comments?select=who,win,body,created_at&topic=eq.${encodeURIComponent(topic)}&order=created_at.desc&limit=200`, { headers: head }); if (!r.ok) throw new Error('The database answered ' + r.status); return (await r.json()).map(c => ({ who: cut(c.who, 40) || 'A visitor', win: cut(c.win, 40), text: cut(c.body, 1200), at: Date.parse(c.created_at) })); },
-    save(topic, win, text) { const m = { id: Date.now(), topic, win: cut(win, 40), text: cut(text, 1200), at: Date.now() }; mine.unshift(m); m.kept = keep(); return m; },
+    db, REPO, all, count, url, mine: topic => mine.filter(m => m.topic === topic), vote: topic => mine.find(m => m.topic === topic && m.win)?.win || '',
+    async list(topic, fresh) { if (!db) return (await all(fresh)).filter(i => i.topic === topic && (i.text || i.win)); const r = await fetch(`${base}/rest/v1/comments?select=who,win,body,created_at&topic=eq.${encodeURIComponent(topic)}&order=created_at.desc&limit=200`, { headers: head }); if (!r.ok) throw new Error('The database answered ' + r.status); return (await r.json()).map(c => ({ who: cut(c.who, 40) || 'A visitor', win: cut(c.win, 40), text: cut(c.body, 1200), at: Date.parse(c.created_at) })); },
+    /* the answers under one comment, only when somebody wants to read them */
+    async answers(n) { return (await ask(`/issues/${+n}/comments?per_page=50`)).map(c => ({ who: cut(c.user?.login || 'A visitor', 40), text: cut(c.body, 1200), at: Date.parse(c.created_at) || 0 })); },
+    save(topic, win, text) { const m = { id: Date.now(), topic, win: cut(win, 60), text: cut(text, 1200), at: Date.now() }; mine = mine.filter(x => !(x.topic === topic && !x.text)); mine.unshift(m); m.kept = keep(); return m; },
     drop(id) { mine = mine.filter(m => m.id !== +id); keep(); },
     async send(topic, who, win, text) { const r = await fetch(`${base}/rest/v1/comments`, { method: 'POST', headers: { ...head, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ topic, who: cut(who, 40), win: cut(win, 40), body: cut(text, 1200) }) }); if (!r.ok) throw new Error('The database answered ' + r.status); },
-    link: (m, title) => `${REPO}/issues/new?title=${encodeURIComponent(`${title} [${m.topic}]`)}&body=${encodeURIComponent(`${m.win ? `Winner: ${m.win}\n\n` : ''}${m.text}`)}`
+    link: (m, title) => url(title, m.topic, `${m.win ? `Vote: ${m.win}\n\n` : ''}${m.text}`)
   };
 })();
