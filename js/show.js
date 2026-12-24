@@ -128,14 +128,15 @@ const Show = (() => {
   };
   const render = dt => {
     const s = reel[cur], p = ease(clamp(t / s.d)), [a, b] = s.cam, v = s.view && !still ? s.view() : [0, 0, 1], x = lerp(a[0], b[0], p) + v[0], y = lerp(a[1], b[1], p) + v[1], z = still ? 1.04 : lerp(a[2], b[2], p) * v[2]; shake *= .9 ** (dt * 60); if (shake < .2) shake = 0; const jx = R(-1, 1) * shake, jy = R(-1, 1) * shake;
-    [['sky', .35, .4], ['mid', .7, .75], ['front', 1.25, 1.35]].forEach(([n, m, k]) => { const v = still ? 1 : 1 + (z - 1) * k, up = s.march && n === 'front' && !still ? Math.abs(Math.sin(t * 6)) * -5 : 0; $('#sh-' + n).style.transform = `translate3d(${(x * W * m * (still ? 0 : 1) + jx * m).toFixed(1)}px,${(y * H * m * (still ? 0 : 1) + jy * m + up).toFixed(1)}px,0) scale(${v.toFixed(4)})`; });
+    [['sky', .35, .4], ['mid', .7, .75], ['front', 1.25, 1.35]].forEach(([n, m, k]) => { const v = still ? 1 : 1 + (z - 1) * k, up = s.march && n === 'front' && !still ? Math.abs(Math.sin(t * 6)) * -5 : 0; $('#sh-' + n).style.transform = `translate3d(${((x * W * m * (still ? 0 : 1) + jx * m) / fine).toFixed(1)}px,${((y * H * m * (still ? 0 : 1) + jy * m) / fine + up).toFixed(1)}px,0) scale(${v.toFixed(4)})`; });
     dark += (darkTo - dark) * Math.min(1, dt * 3.2); $('#sh-dark').style.opacity = dark.toFixed(3); flash *= .86 ** (dt * 60); $('#sh-flash').style.opacity = flash < .01 ? 0 : flash.toFixed(3);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (tint) { g.globalAlpha = tint[1]; g.fillStyle = tint[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } g.translate(jx * .8, jy * .8);
     const live = fx; fx = []; const run = back => { for (const f of live) if (!!f.back === back) { f.t += dt; const q = f.t / f.life; if (q >= 1) f.end?.(); else { f.draw(q, dt); fx.push(f); } } }; run(true); s.draw?.(dt); run(false);
     $('#sh-bar').style.transform = `scaleX(${((cur + clamp(t / s.d)) / Math.max(1, reel.length - 1)).toFixed(4)})`;
   };
-  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.max(0, Math.min(.05, (now - prev) / 1000 || .016)); prev = now; if (play) step(dt); render(play ? dt : 0); };
-  const size = () => { W = innerWidth; H = innerHeight; const c = $('#sh-fx'); c.width = W; c.height = H; g = c.getContext('2d'); };
+  const loop = now => { raf = requestAnimationFrame(loop); const real = (now - prev) / 1000 || .016, dt = Math.max(0, Math.min(act ? .1 : .05, real)); prev = now; if (play) { step(dt); /* a slow computer gets a smaller picture instead of a slow fight */ if (real < .4) { slowly += (real - slowly) * .04; if (++frames > 50 && slowly > .024 && fine > .5) { fine = fine > .8 ? .7 : .5; frames = 0; slowly = .016; size(); } } } render(play ? dt : 0); };
+  let fine = 1, slowly = .016, frames = 0;
+  const size = () => { W = Math.round(innerWidth * fine); H = Math.round(innerHeight * fine); const c = $('#sh-fx'); c.width = W; c.height = H; g = c.getContext('2d'); };
   const setPlay = v => { play = v; $('#sh-play').textContent = v ? 'Pause' : 'Play'; v ? Sound.resume() : Sound.pause(); };
   const begin = sound => { $('#sh-start').hidden = true; $('#show').classList.add('run'); if (Sound.init()) { Sound.set(sound); Sound.resume(); } knobs(); size(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
   const knobs = () => { $('#sh-snd').textContent = Sound.on ? 'Sound on' : 'Sound off'; $('#sh-snd').setAttribute('aria-pressed', Sound.on); $('#sh-soft').textContent = soft ? 'Soft light' : 'Full light'; $('#sh-soft').setAttribute('aria-pressed', soft); };

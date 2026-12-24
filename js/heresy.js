@@ -27,7 +27,9 @@ MOREH.push(A => {
     const box = $('#plan'), xs = [...Object.values(s[2] || {}).filter(v => v[2] !== 'off').map(v => v[0]), ...(s[3] || []).map(f => f[1])]; if (box.scrollWidth > box.clientWidth + 4) box.scrollTo({ left: (k && xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 50) / 100 * box.scrollWidth - box.clientWidth / 2, behavior: still || jump ? 'auto' : 'smooth' });
     $('#parr').innerHTML = arr.join(''); $('#pfxs').innerHTML = map(s[3], ([f, x, y], i) => f === 'beam' ? `<path class="fb" style="animation-delay:${.5 + i * .18}s" d="M${x} -2L${x} ${y}"/><circle class="fx1" style="animation-delay:${.6 + i * .18}s;transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="5" fill="url(#pfx)"/>` : `<circle class="${f === 'fire' ? 'fx2' : 'fx1'}" style="animation-delay:${.6 + i * .22}s;transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="${f === 'fire' ? 3 : 6}" fill="url(#pfx)"/>`);
   };
-  const go = (k, focus) => { const w = by(st.id); st.k = (k + w.steps.length) % w.steps.length; draw(st.k === 0); if (focus && innerWidth < 900) $('#bt').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); };
+  /* what you hear with a step: soft and far away */
+  const hear = s => { if (s[3]?.length) { Sound.page(); s[3].slice(0, 5).forEach(([f], i) => setTimeout(() => f === 'fire' ? Sound.pop(.2) : f === 'beam' ? Sound.whoosh(.9, .16) : Sound.boom(.2), 600 + i * 220)); } else Sound.moment(s[0] + ' ' + s[1]); };
+  const go = (k, focus) => { const w = by(st.id); st.k = (k + w.steps.length) % w.steps.length; draw(st.k === 0); hear(w.steps[st.k]); if (focus && innerWidth < 900) $('#bt').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); };
   const run = on => { clearInterval(st.play); st.play = 0; const b = $('#bt-p'); if (b) b.textContent = on ? 'Stop' : 'Play it'; if (on) { if (st.k === by(st.id).steps.length - 1) go(0); st.play = setInterval(() => { if (!$('#bt')) return run(false); if (st.k >= by(st.id).steps.length - 1) return run(false); go(st.k + 1); }, 7600); } };
 
   pages.battle = id => {

@@ -2,7 +2,9 @@
    d = Duel.make('9', '12b', { level: 1, oaths: [], seed: 5 }) · d.down(0, 'strike') · d.up(0, 'strike') · d.tick(seconds) · d.log = what has happened since the last look */
 const Duel = (() => {
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const SCALE = .27; /* one number for the length of all fights */
+  const SCALE = .27, LEAD = .4; /* one number for the length of all fights · how long everybody draws breath before his special move */
+  /* the moments of a special move that you can hit yourself: never closer together than a hand can follow */
+  const marks = hits => { let last = -9; return hits.map(h => { const own = h[1] - last >= .3; if (own) last = h[1]; return [h[0], h[1] + LEAD, h[2], own ? 1 : 0]; }); };
   const clamp = (x, a = 0, b = 100) => Math.min(b, Math.max(a, x)), COST = { cut: 9, crush: 19, sweep: 8, step: 19, feint: 9 }, KIND = { c: 'cut', C: 'cut', d: 'cut', x: 'crush', s: 'sweep' };
   const make = (ida, idb, o = {}) => {
     const R = rng(o.seed ?? (Math.random() * 1e9 | 0)), lv = LEVELS[o.level ?? 1], heat = o.heat || 0, oaths = new Set(o.oaths || []), log = [], ev = (k, x = {}) => log.push({ k, ...x });
@@ -19,8 +21,11 @@ const Duel = (() => {
       const s = f.s, bt = bot(f), tele = bt ? lv.tele * (1 - heat * .025) * (d.act === 3 ? .93 : 1) : 1; let len = s[kind] * speed(f); if (bt) len = { cut: .37 + s.cut * .95, crush: .55 + s.crush * .62, sweep: .42 + s.sweep * .95 }[kind] * tele * speed(f) * (more.quick ? .74 : 1) + (more.late ? .3 : 0); if (more.beat) len *= .88; if (more.early) len *= 1.35;
       pay(f, COST[kind] * (has(f, 'nails') ? .45 : 1)); f.guard = false; set(f, 'wind', len); f.mv = { kind, len, tired: f.breath < 4, beat: more.beat, false: more.false, feint: more.feint, late: more.late, veil: f.veil > 0 && kind === 'cut', wait: has(f, 'wait') && f.still > 1.5 }; f.still = 0; f.rush++; f.stat.kinds[kind] = (f.stat.kinds[kind] || 0) + 1; ev('wind', { f: f.i, kind, len, false: more.false, feint: more.feint, dark: foe(f).dark > 0 }); if (!bt) brain.seen(kind);
     };
-    const down = (i, b) => {
-      const f = F[i]; if (d.over || d.wait > 0 || d.offer) return false; if (f.curse > 0 && !bot(f)) b = b === 'guard' ? 'step' : b === 'step' ? 'guard' : b;
+    /* a button that comes a moment too early is not lost: it is kept for a quarter of a second */
+    const down = (i, b) => { const ok = act(i, b), f = F[i]; if (bot(f) || d.over || d.wait > 0 || d.offer) return ok; f.buf = ok || (b === 'gift' && f.gift < 100) || b === 'guard' ? null : { b, t: .26 }; return ok; };
+    const act = (i, b) => {
+      const f = F[i]; if (d.over || d.wait > 0 || d.offer) return false;
+      if (f.st === 'gift') { const h = !bot(f) && f.mv.hits.find(x => x[3] === 1); if (h && h[1] - f.t < .2) { h[3] = 2; f.stat.sync = (f.stat.sync || 0) + 1; ev('sync', { f: i }); return true; } if (h && h[1] - f.t < .5) { h[3] = 0; ev('early', { f: i }); return true; } return false; } if (f.curse > 0 && !bot(f)) b = b === 'guard' ? 'step' : b === 'step' ? 'guard' : b;
       if (b === 'strike') {
         if (f.st !== 'wind') f.hold = true; if (f.st === 'step' || (f.stepT < .34 && free(f))) { strike(f, 'sweep'); return true; }
         if (f.st === 'link') { const off = f.t - f.len, beat = Math.abs(off) < .075; if (off < -.075) { ev('early', { f: i }); strike(f, 'cut', { early: 1 }); } else { if (beat) { f.stat.beat++; f.flow = Math.min(6, f.flow + 1); ev('beat', { f: i }); gain(f, 3); } strike(f, 'cut', { beat }); } f.chain++; return true; }
@@ -31,7 +36,7 @@ const Duel = (() => {
         if (!free(f)) { f.want = 'guard'; return false; } f.guard = true; f.gT = f.lock > 0 ? 9 : 0; f.lock = .42; set(f, 'idle'); ev('guard', { f: i }); return true;
       }
       if (b === 'step') { const c = COST.step * (has(f, 'storm') ? .5 : has(f, 'shadow') && f.s.deep ? .4 : 1); if (!(free(f) || f.guard) || f.breath < c * .6) { ev('nobreath', { f: i }); return false; } f.guard = false; pay(f, c); f.stepT = 0; set(f, 'step', .4); f.burn = 0; if (has(f, 'shadow')) f.veil = f.s.deep ? 1.5 : 1.15; ev('step', { f: i }); return true; }
-      if (b === 'gift') { if (f.gift < 100 || oaths.has('plain') && i === 0 || !(free(f) || f.guard)) return false; f.gift = 0; f.guard = false; set(f, 'gift', f.s.gift.at(-1)[1] + .5); f.mv = { hits: f.s.gift.map(h => [...h]), all: f.s.gift.length, dead: false }; f.stat.gifts++; ev('gift', { f: i, hits: f.s.gift }); return true; }
+      if (b === 'gift') { if (f.gift < 100 || oaths.has('plain') && i === 0 || !(free(f) || f.guard)) return false; f.gift = 0; f.guard = false; const H = marks(f.s.gift); set(f, 'gift', H.at(-1)[1] + .5); f.mv = { hits: H, all: H.length, dead: false }; f.stat.gifts++; ev('gift', { f: i, hits: H.map(h => [...h]), lead: LEAD }); return true; }
       return false;
     };
     const up = (i, b) => { const f = F[i]; if (f.curse > 0 && !bot(f)) b = b === 'guard' ? 'step' : b === 'step' ? 'guard' : b; if (b === 'strike') f.hold = false; if (b === 'guard') { f.want = ''; f.drop = true; } };
@@ -39,7 +44,7 @@ const Duel = (() => {
 
     const foot = (f, n) => { if (f.st === 'broken') return; if (has(f, 'rot')) n *= .55; if (has(f, 'plates')) n *= 1.45; f.foot += n; f.footT = 0; if (f.foot >= 100) { f.foot = 100; f.guard = false; set(f, 'broken', 2); foe(f).stat.breaks++; ev('broken', { f: f.i }); } };
     const wound = (f, n, why = '') => {
-      const g = foe(f); if (n <= 0 || d.over) return; n /= (TUNE[f.id] || [1, 1])[bot(f) ? 1 : 0]; f.life -= n; f.stat.took += n; g.stat.hits++; if (f.life < 1 && d.training) f.life = 40;
+      const g = foe(f); if (n <= 0 || d.over) return; n /= (TUNE[f.id] || [1, 1])[bot(f) ? 1 : 0]; /* before and after Chaos: here the stronger form really is stronger */ if (o.edge) n *= Math.exp((f.i ? 1 : -1) * o.edge * .15); f.life -= n; f.stat.took += n; g.stat.hits++; if (f.life < 1 && d.training) f.life = 40;
       if (f.life <= 0) { if (f.rise) { f.rise = 0; f.life = has(f, 'rise') ? 28 : 20; f.foot = 0; set(f, 'idle'); set(g, 'idle'); g.guard = false; d.wait = 1.9; brain.clear(); ev('rise', { f: f.i }); return; } f.life = 0; d.over = 1; d.win = g.i; ev('end', { win: g.i, why }); }
     };
     const heatUp = () => 1 + Math.max(0, d.t - 100) / 18;
@@ -55,12 +60,12 @@ const Duel = (() => {
     };
 
     /* a blow arrives. share < 1 for the single hits of a gift */
-    const impact = (f, kind, mv, share = 0) => {
+    const impact = (f, kind, mv, share = 0, sure = 0) => {
       const g = foe(f), gift = share > 0; if (mv.false) { ev('air', { f: f.i, false: 1 }); if (!bot(g)) brain.answer(kind, g.guard ? (g.gT < .3 ? 'parry' : 'guard') : g.st === 'step' ? 'step' : 'none'); return 'false'; }
-      let n = gift ? 24 * SCALE * share * (bot(f) ? lv.dmg : 1) * heatUp() * (has(f, 'order') ? 1 + (d.act - 1) * .12 : 1) * (oaths.has('glass') ? 1.6 : 1) * (g.deal === 'rot' ? .58 : 1) * (has(g, 'plates') ? .75 : 1) : power(f, kind, mv);
+      let n = gift ? (bot(f) ? 26 * lv.dmg : sure ? 50 : 32) * SCALE * share * heatUp() * (has(f, 'order') ? 1 + (d.act - 1) * .12 : 1) * (oaths.has('glass') ? 1.6 : 1) * (g.deal === 'rot' ? .58 : 1) * (has(g, 'plates') ? .75 : 1) : power(f, kind, mv);
       const note = a => { if (!bot(g)) brain.answer(kind, a); };
-      if (g.st === 'step' && g.t < .3 && kind !== 'sweep') { const best = g.t < .17; note('step'); if (best) { g.stat.perfect++; g.edge = 1; gain(g, 14); if (g.deal === 'excess') g.life = clamp(g.life + 5); if (gift) mv.dead = true; if (bot(g)) brain.punish(); ev('dodge', { f: g.i, best: 1 }); if (has(g, 'shield')) { set(f, 'reel', .85); } return 'perfect'; } ev('dodge', { f: g.i }); return 'miss'; }
-      const w = (g.s.w + (bot(g) ? .02 : 0)) * (has(g, 'wings') && g.life < 34 ? 1.1 : 1), can = g.guard && ['idle', 'link', 'rest'].includes(g.st), catches = kind !== 'crush' || has(g, 'hands');
+      if (!sure && g.st === 'step' && g.t < .3 && kind !== 'sweep') { const best = g.t < .17; note('step'); if (best) { g.stat.perfect++; g.edge = 1; gain(g, 14); if (g.deal === 'excess') g.life = clamp(g.life + 5); if (gift) mv.dead = true; if (bot(g)) brain.punish(); ev('dodge', { f: g.i, best: 1 }); if (has(g, 'shield')) { set(f, 'reel', .85); } return 'perfect'; } ev('dodge', { f: g.i }); return 'miss'; }
+      const w = (g.s.w + (bot(g) ? .02 : 0)) * (has(g, 'wings') && g.life < 34 ? 1.1 : 1), can = !sure && g.guard && ['idle', 'link', 'rest'].includes(g.st), catches = kind !== 'crush' || has(g, 'hands');
       if (can && g.gT <= w && catches && !mv.veil) { note('parry'); g.stat.parry++; gain(g, 15); g.breath = clamp(g.breath + 14); if (g.deal === 'excess') g.life = clamp(g.life + 5); foot(f, (kind === 'crush' ? 46 : gift ? 24 : 27) * (has(f, 'nails') ? .7 : 1)); if (gift) mv.dead = true; if (bot(g)) brain.punish(); ev('parry', { f: g.i, kind }); if (has(f, 'mind') || f.s.nat === 'mirror') wound(f, n * .6, 'back'); if (f.s.nat === 'arms' && !gift) wound(g, n * .3); return 'parry'; }
       if (can && !(kind === 'crush' && !has(g, 'wall')) && !mv.veil && g.breath > 0) {
         note('guard'); g.stat.blocked++; pay(g, (kind === 'cut' ? 15 : kind === 'sweep' ? 17 : 36) * (has(g, 'wall') ? (kind === 'crush' ? 1.1 : .25) : has(g, 'shield') ? .45 : 1) * (gift ? .7 : 1)); wound(g, n * (kind === 'crush' ? .45 : .2)); foot(g, kind === 'cut' ? 9 : 12); if (has(g, 'shells')) g.shells = Math.min(5, g.shells + 1); if (has(g, 'wall')) g.stone = Math.min(5, g.stone + 1); gain(g, 3); ev('block', { f: g.i, kind }); if (g.breath <= 0) { g.guard = false; set(g, 'reel', 1.15); ev('burst', { f: g.i }); } return 'block';
@@ -86,12 +91,12 @@ const Duel = (() => {
     };
     const run = (f, dt) => {
       if (f.st === 'wind') {
-        const m = f.mv; if (m.kind === 'cut' && f.hold && !bot(f) && f.t > .19 && !m.beat && f.breath > 9) { m.kind = 'crush'; m.len = f.s.crush * speed(f); f.len = m.len; pay(f, 10); f.stat.kinds.crush = (f.stat.kinds.crush || 0) + 1; ev('wind', { f: f.i, kind: 'crush', len: m.len, at: f.t }); brain.seen('crush', true); }
+        const m = f.mv; if (m.kind === 'cut' && f.hold && !bot(f) && f.t > Math.min(.23, m.len * .8) && !m.beat && f.breath > 9) { m.kind = 'crush'; m.len = f.s.crush * speed(f); f.len = m.len; pay(f, 10); f.stat.kinds.crush = (f.stat.kinds.crush || 0) + 1; ev('wind', { f: f.i, kind: 'crush', len: m.len, at: f.t }); brain.seen('crush', true); }
         if (m.feint && f.t >= m.len * .6) { ev('feint', { f: f.i }); set(f, 'idle'); return; }
         if (f.t >= m.len) { const r = impact(f, m.kind, m), k = m.kind; if (d.over || d.wait > 0) return; if (r === 'parry') set(f, 'reel', k === 'crush' ? 1.05 : .72); else if (r === 'perfect') { if (f.st !== 'reel') set(f, 'rest', .8); } else if (r === 'miss' || r === 'false') set(f, 'rest', k === 'crush' ? .6 : .42); else if (r === 'clash') set(f, 'link', f.s.beat[0]); else if (k === 'cut' && f.chain < f.s.beat.length && !bot(f)) set(f, 'link', f.s.beat[f.chain]); else set(f, 'rest', bot(f) ? .16 : k === 'crush' ? .46 : .4);
           if (has(f, 'twins') && f.twin > 0 && k === 'cut' && r === 'hit') wound(foe(f), f.s.d[0] * .5); }
       } else if (f.st === 'link') { if (f.t > f.len + .17) { set(f, 'rest', .24); f.chain = 0; f.flow = Math.max(0, f.flow - 1); } }
-      else if (f.st === 'gift') { while (f.mv && f.mv.hits.length && f.t >= f.mv.hits[0][1]) { const [k, , sh] = f.mv.hits.shift(); if (f.mv.dead) continue; const r = impact(f, KIND[k], f.mv, sh); if (d.over || d.wait > 0 || !f.mv) return; if (r === 'parry' && f.mv.all === 1) { set(f, 'reel', .9); return; } } if (f.t >= f.len) set(f, 'rest', .3); }
+      else if (f.st === 'gift') { while (f.mv && f.mv.hits.length && f.t >= f.mv.hits[0][1]) { const [k, , sh, own] = f.mv.hits.shift(); if (own === 2) f.mv.sure = 1; else if (own) f.mv.sure = 0; if (f.mv.dead && !f.mv.sure) continue; const r = impact(f, KIND[k], f.mv, sh, f.mv.sure); if (d.over || d.wait > 0 || !f.mv) return; if (r === 'parry' && f.mv.all === 1) { set(f, 'reel', .9); return; } } if (f.t >= f.len) set(f, 'rest', .3); }
       else if (f.st !== 'idle' && f.t >= f.len) { if (f.st === 'broken') f.foot = 0; set(f, 'idle'); if (f.want === 'guard' && !bot(f)) { f.guard = true; f.gT = .3; } f.want = ''; }
     };
 
@@ -122,12 +127,15 @@ const Duel = (() => {
     d.down = down; d.up = up; d.force = (k, m = {}) => { if (F[1].st === 'idle') strike(F[1], k, m); };
     d.choose = yes => { if (!d.offer) return; const f = F[0]; if (yes) { f.deal = d.offer.id; if (f.deal === 'change') d.lie = 1; f.life = clamp(f.life + 8); gain(f, 60); } else { f.breath = 100; f.foot = 0; d.refused = 1; } ev('chosen', { yes, id: d.offer.id }); d.offer = null; d.wait = .8; };
     d.tick = dt => {
-      if (d.over || d.offer) return; if (d.wait > 0) { d.wait -= dt; return; } d.t += dt; for (const f of F) { age(f, dt); if (d.over || d.wait > 0) return; } brain.think(dt); for (const f of d.t * 120 % 2 < 1 ? F : [F[1], F[0]]) { run(f, dt); if (d.over || d.wait > 0) return; }
+      if (d.over || d.offer) return; if (d.wait > 0) { d.wait -= dt; return; } d.t += dt; for (const f of F) { age(f, dt); if (d.over || d.wait > 0) return; } const me = F[0]; if (me.buf) { me.buf.t -= dt; const b = me.buf; if (b.t <= 0) me.buf = null; else if (free(me) || me.st === 'link' || (b.b === 'strike' && me.st === 'step' && me.t > .05)) { const held = me.hold; if (act(0, b.b)) { me.buf = null; if (b.b === 'strike') me.hold = held; } } }
+      brain.think(dt); for (const f of d.t * 120 % 2 < 1 ? F : [F[1], F[0]]) { run(f, dt); if (d.over || d.wait > 0) return; }
       const low = Math.min(F[0].life, F[1].life), a = oaths.has('full') ? 3 : low < 33 ? 3 : low < 66 ? 2 : 1; if (a > d.act && !d.training) { d.act = a; if (d.t > .5) { d.wait = 1.7; for (const f of F) { set(f, 'idle'); f.guard = false; f.foot *= .5; f.breath = Math.max(f.breath, 60); } brain.clear(); ev('act', { act: a }); return; } }
       if (!d.offered && !o.noOffer && !d.training && F[0].life < 42 && F[0].life < F[1].life - 6 && F[0].st === 'idle') { d.offered = true; d.offer = OFFERS[R() * OFFERS.length | 0]; F[0].guard = false; ev('offer', { offer: d.offer }); }
+      /* when you are far ahead, one of the four speaks to him */
+      if (!d.tempted && !o.noOffer && !d.training && !o.human && (o.level ?? 1) > 0 && F[1].life < 38 && F[1].life < F[0].life - 14 && F[1].st === 'idle' && !/b$/.test(idb) && !oaths.has('fair')) { d.tempted = true; const q = OFFERS[R() * OFFERS.length | 0], yes = R() < ([3, 4, 8, 12, 14, 15, 16, 17, 20].includes(parseInt(idb)) ? .72 : .12); if (yes) { F[1].deal = q.id; F[1].life = clamp(F[1].life + 7); if (q.id === 'change') d.read = Math.min(1, d.read + .35); d.fell = 1; } else { F[1].breath = 100; F[1].foot = 0; } brain.clear(); d.wait = 3; ev('tempt', { f: 1, offer: q, yes }); }
     };
     d.habit = () => brain.habit(); d.sees = () => (has(F[0], 'plan') || F[0].deal === 'change') ? d.next : null;
-    d.glory = () => { const s = F[0].stat, won = d.win === 0, kinds = Object.keys(s.kinds).length; const n = (won ? 700 : 120) + s.parry * 26 + s.perfect * 30 + Math.min(40, s.beat) * 9 + s.breaks * 70 + (won ? F[0].life * 5 : 0) + (won ? kinds * 40 : 0) + (won ? Math.max(0, 120 - d.t) * 2 : 0) + (1 - d.read) * 180 + (d.refused && won ? 220 : 0) - (F[0].deal ? 180 : 0); return Math.round(Math.max(0, n) * lv.glory * (1 + oaths.size * .25) * (1 + heat * .06) * (won ? 1 : .5)); };
+    d.glory = () => { const s = F[0].stat, won = d.win === 0, kinds = Object.keys(s.kinds).length; const n = (won ? 700 : 120) + s.parry * 26 + s.perfect * 30 + Math.min(40, s.beat) * 9 + s.breaks * 70 + (won ? F[0].life * 5 : 0) + (won ? kinds * 40 : 0) + (won ? Math.max(0, 120 - d.t) * 2 : 0) + (1 - d.read) * 180 + (d.refused && won ? 220 : 0) + (s.sync || 0) * 22 + (d.fell && won ? 160 : 0) - (F[0].deal ? 180 : 0); return Math.round(Math.max(0, n) * lv.glory * (1 + oaths.size * .25) * (1 + heat * .06) * (won ? 1 : .5)); };
     return d;
   };
   const rank = g => RANKS.filter(r => g >= r[1]).at(-1);

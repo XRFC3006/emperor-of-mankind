@@ -64,6 +64,8 @@ const Chart = (() => {
     }
     /* how far is it */
     if (opt.line) { const a = by(opt.line[0]), b = by(opt.line[1]), p = a && root(a), q = b && root(b); if (p && q && p !== q) { g.globalAlpha = .9; g.strokeStyle = '#fff2c8'; g.lineWidth = Math.max(1, w * .0011); g.setLineDash([w * .004, w * .005]); g.lineDashOffset = -t * w * .008; g.beginPath(); g.moveTo(p.x * w, p.y * h); g.lineTo(q.x * w, q.y * h); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } }
+    /* several worlds: one line for each pair, red for war, gold for people, blue for occasions */
+    if (opt.web) for (const l of opt.web) { const p = root(by(l.a)), q = root(by(l.b)); if (p === q) continue; g.globalAlpha = l.kind ? .95 : .35; g.strokeStyle = { war: '#ff6a4a', folk: '#ffd98a', occ: '#8fc4ff' }[l.kind] || '#cfd4e8'; g.lineWidth = Math.max(1, w * (.0008 + Math.min(8, l.n) * .00028)); if (!l.kind) g.setLineDash([w * .003, w * .005]); g.beginPath(); g.moveTo(p.x * w, p.y * h); g.lineTo(q.x * w, q.y * h); g.stroke(); g.setLineDash([]); if (l.kind) { const u = (t * .16 + l.o) % 1; glow((p.x + (q.x - p.x) * u) * w, (p.y + (q.y - p.y) * u) * h, w * .006, g.strokeStyle, 1); } g.globalAlpha = 1; }
     /* small ships on their way, and the one that you have sent */
     if (!still && Math.random() < dt * .8 && trips.length < 9) { const l = top().filter(w => !w.new), a = l[Math.random() * l.length | 0], b = Math.random() < .5 ? T : l[Math.random() * l.length | 0]; if (a !== b) go(a.id, b.id, false, Math.random() < .7 ? '#ffe2a8' : '#a8d0ff'); }
     for (const s of trips) { s.u += dt / s.d; const n = s.big ? 26 : 12; for (let i = 0; i < n; i++) { const u = Math.min(1, s.u) - i * (s.big ? .016 : .006); if (u < 0) break; const [x, y] = bend(s.a, s.b, s.big ? u * u * (3 - 2 * u) : u); glow(x * w, y * h, w * (s.big ? .012 : .0042) * (1 - i / n), s.c, (s.big ? 1 : .7) * (1 - i / n)); } if (s.u >= 1 && s.big) waves.push([s.b, 0, s.b.c]); } trips = trips.filter(s => s.u < 1);
@@ -79,14 +81,16 @@ const Chart = (() => {
     /* small planets, one after another so that nothing stops */
     wanted = top().slice(); const next = () => { const w = wanted.shift(); if (!w || !inner.isConnected) return; Globe.draw(inner.querySelector(`#wm-${w.id} canvas`), w, 1); requestAnimationFrame(next); }; next();
     /* pull the map with the mouse. On a phone the finger does it by itself */
-    let d = null; el.onpointerdown = e => { if (e.pointerType === 'mouse' && e.button === 0) d = [e.clientX, e.clientY, el.scrollLeft, el.scrollTop, 0]; }; el.onpointermove = e => { if (!d) return; const x = e.clientX - d[0], y = e.clientY - d[1]; if (Math.hypot(x, y) > 5) d[4] = 1; el.scrollLeft = d[2] - x; el.scrollTop = d[3] - y; }; el.onpointerup = el.onpointerleave = () => { const moved = d?.[4]; d = null; if (moved) { el.dataset.moved = 1; setTimeout(() => delete el.dataset.moved, 60); } }; el.onclick = e => { const b = e.target.closest('[data-w]'); if (b && !el.dataset.moved) o.on(b.dataset.w); };
+    let d = null; el.onpointerdown = e => { if (e.pointerType === 'mouse' && e.button === 0) d = [e.clientX, e.clientY, el.scrollLeft, el.scrollTop, 0]; }; el.onpointermove = e => { if (!d) return; const x = e.clientX - d[0], y = e.clientY - d[1]; if (Math.hypot(x, y) > 5) d[4] = 1; el.scrollLeft = d[2] - x; el.scrollTop = d[3] - y; }; el.onpointerup = el.onpointerleave = () => { const moved = d?.[4]; d = null; if (moved) { el.dataset.moved = 1; setTimeout(() => delete el.dataset.moved, 60); } }; el.onclick = e => { const b = e.target.closest('[data-w]'); if (b && !el.dataset.moved) o.on(b.dataset.w, e.shiftKey || e.ctrlKey || e.metaKey); };
   };
   /* at the smallest size the whole galaxy fits into the box */
   const fit = () => { inner.style.width = Math.round(Math.min(box.clientWidth, box.clientHeight * W / H) * zoom) + 'px'; };
   const setZoom = (z, id) => { if (!inner) return; const cx = (box.scrollLeft + box.clientWidth / 2) / inner.clientWidth, cy = (box.scrollTop + box.clientHeight / 2) / inner.clientHeight; zoom = Math.max(1, Math.min(4, z)); fit(); size(); const w = id && by(id) && root(by(id)); box.scrollLeft = (w ? w.x : cx) * inner.clientWidth - box.clientWidth / 2; box.scrollTop = (w ? w.y : cy) * inner.clientHeight - box.clientHeight / 2; return zoom; };
   /* light years between two worlds, and the line that shows it */
   const far = (a, b) => { const p = PLACE[root(a).id], q = PLACE[root(b).id]; return Math.round(Math.hypot(p[0] - q[0], p[1] - q[1]) * 10) * 100; };
+  /* L: [{ a, b, n, kind }] */
+  const web = L => { opt.web = L?.length ? L.map((l, i) => ({ ...l, o: i * .37 % 1 })) : null; if (L) line(); };
   const line = (a, b) => { opt.line = a && b ? [a, b] : null; const el = inner?.querySelector('#mp-tag'); if (!el) return; const p = a && by(a), q = b && by(b), d = p && q ? far(p, q) : 0; el.className = d ? 'on' : ''; if (!d) return; const m = [root(p), root(q)]; el.style.left = (m[0].x + m[1].x) * 50 + '%'; el.style.top = (m[0].y + m[1].y) * 50 + '%'; el.textContent = d.toLocaleString('en-US') + ' light years'; };
   addEventListener('resize', () => { if (inner?.isConnected) { fit(); size(); } });
-  return { mount, go, setZoom, far, line, get zoom() { return zoom; }, setOld(v) { old = v; }, by, root, top };
+  return { mount, go, setZoom, far, line, web, get zoom() { return zoom; }, setOld(v) { old = v; }, by, root, top };
 })();

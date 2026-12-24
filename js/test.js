@@ -4,7 +4,7 @@
    4. correct for characters that are easy to hit   5. draw the answers again 300 times to see how steady the result is */
 const Test = (() => {
   const KEYS = Object.keys(TT), parse = s => { const v = KEYS.map(() => 0); for (const w of s.split(' ').filter(Boolean)) v[KEYS.indexOf(w[0])] += +w.slice(1); return v; };
-  const Q = MIRROR.flat(), CH = MIRROR.map((p, c) => p.map((_, j) => MIRROR.slice(0, c).reduce((a, x) => a + x.length, 0) + j)), SIZE = 8, N = STAGES.length * SIZE;
+  const Q = MIRROR.flat(), CH = MIRROR.map((p, c) => p.map((_, j) => MIRROR.slice(0, c).reduce((a, x) => a + x.length, 0) + j)), SIZE = 8, N = STAGES.length * SIZE, LEAST = 24;
   const kind = q => q.m ? 'two' : q.l ? 'line' : q.p ? 'pic' : 'ask', opts = q => q.m || q.o || [];
   /* a line has four places: 0 and 3 are strong, 1 and 2 are half */
   const OPT = Q.map(q => q.l ? [1, .5, -.5, -1].map(k => parse(q.w[k > 0 ? 0 : 1]).map(x => x * Math.abs(k))) : opts(q).map(o => parse(o[1])));
@@ -36,8 +36,8 @@ const Test = (() => {
   };
   /* two answers that pull hard in opposite directions. says(i, a) is what you said */
   const clash = s => { const ids = done(s).filter(i => !Q[i].m && !(s.re || []).some(r => r.x === i || r.y === i)), now = ids.slice(-SIZE); let best = null; for (const y of now) for (const x of ids) { if (x === y || ids.indexOf(x) >= ids.indexOf(y)) continue; const a = points(x, s.a[x]), b = points(y, s.a[y]), d = a.reduce((t, v, k) => t + Math.min(0, v * b[k]), 0) + .25 * a.reduce((t, v, k) => t + Math.max(0, v * b[k]), 0); if (d <= -3 && (!best || d < best.d)) best = { x, y, d, k: KEYS[a.reduce((m, v, k) => v * b[k] < a[m] * b[m] ? k : m, 0)] }; } return best; };
-  const says = (i, a) => Q[i].l ? Q[i].l[a < 2 ? 0 : 1] : Q[i].m ? Q[i].m[a >> 2][0] : opts(Q[i])[a][0], asks = i => Q[i].h || Q[i].p || 'Which of these is closer to you?';
+  const says = (i, a) => Q[i].l ? Q[i].l[a < 2 ? 0 : 1] : Q[i].m ? Q[i].m[a >> 2][0] : opts(Q[i])[a][0], asks = i => Q[i].h || Q[i].p || 'Which of these is closer to you?', friend = (i, a) => Q[i].f.o[a], count = s => done(s).length;
   /* the answers that pointed most clearly to one character */
   const proof = (s, t) => { const V = VEC[TYPES.indexOf(t)], w = crowd(done(s)); return done(s).map(i => ({ i, a: s.a[i], v: points(i, s.a[i]).reduce((t2, x, k) => t2 + x * V[k] / w.dev[k], 0) })).sort((a, b) => b.v - a.v); };
-  return { N, SIZE, CH, Q, kind, opts, OPT, valid, score, steady, choose, clash, says, asks, proof, points, KEYS, VEC, answer, gen };
+  return { N, SIZE, LEAST, CH, Q, kind, opts, OPT, valid, score, steady, choose, clash, says, asks, friend, count, proof, points, KEYS, VEC, answer, gen };
 })();

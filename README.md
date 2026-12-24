@@ -41,10 +41,10 @@ That would need a small database. It is not switched on. See `setup/COMMENTS.md`
 
 There is nothing to install or build. Open `index.html` in a browser.
 
-- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `heresy.js`, `library.js`, `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
+- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `ties.js` (what connects the worlds), `heresy.js`, `library.js`, `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
 - `data/site.js` has the settings for visitor comments
-- `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy
-- `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound live (there are no audio files)
+- `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy, `js/ties.js` finds the connections between worlds
+- `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound and the quiet music live (there are no audio files)
 - `js/test.js` scores the personality test
 - `js/app.js` builds the pages
 - `css/` holds the look and the fonts (Cinzel and Barlow, both under the SIL Open Font License)
