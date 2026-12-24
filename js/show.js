@@ -124,7 +124,7 @@ const Show = (() => {
     const s = reel[cur]; t += dt; clock += dt;
     while (cueAt < s.cues.length && s.cues[cueAt][0] <= t) s.cues[cueAt++][1]();
     while (lineAt < s.lines.length && s.lines[lineAt][0] <= t) { const l = $('#sh-line'); l.innerHTML = `<span>${s.lines[lineAt++][1]}</span>`; }
-    if (t > s.d && !s.end) enter(cur + 1);
+    if (t > s.d && !s.end && !s.stay) enter(cur + 1);
   };
   const render = dt => {
     const s = reel[cur], p = ease(clamp(t / s.d)), [a, b] = s.cam, v = s.view && !still ? s.view() : [0, 0, 1], x = lerp(a[0], b[0], p) + v[0], y = lerp(a[1], b[1], p) + v[1], z = still ? 1.04 : lerp(a[2], b[2], p) * v[2]; shake *= .9 ** (dt * 60); if (shake < .2) shake = 0; const jx = R(-1, 1) * shake, jy = R(-1, 1) * shake;
@@ -134,26 +134,43 @@ const Show = (() => {
     const live = fx; fx = []; const run = back => { for (const f of live) if (!!f.back === back) { f.t += dt; const q = f.t / f.life; if (q >= 1) f.end?.(); else { f.draw(q, dt); fx.push(f); } } }; run(true); s.draw?.(dt); run(false);
     $('#sh-bar').style.transform = `scaleX(${((cur + clamp(t / s.d)) / Math.max(1, reel.length - 1)).toFixed(4)})`;
   };
-  const loop = now => { raf = requestAnimationFrame(loop); const real = (now - prev) / 1000 || .016, dt = Math.max(0, Math.min(act ? .1 : .05, real)); prev = now; if (play) { step(dt); /* a slow computer gets a smaller picture instead of a slow fight */ if (real < .4) { slowly += (real - slowly) * .04; if (++frames > 50 && slowly > .024 && fine > .5) { fine = fine > .8 ? .7 : .5; frames = 0; slowly = .016; size(); } } } render(play ? dt : 0); };
+  let slips = 0; const safe = (f, x) => { try { f(x); } catch (e) { if (slips++ < 5) console.error(e); } };
+  const loop = now => { raf = requestAnimationFrame(loop); const real = (now - prev) / 1000 || .016; let dt = Math.max(0, Math.min(act ? .1 : .05, real)); prev = now; if (play) { if (warm > 0) { dt *= 1 - .8 * warm; warm = Math.max(0, warm - real / 1.1); } safe(step, dt); /* a slow computer gets a smaller picture instead of a slow fight */ if (real < .4) { slowly += (real - slowly) * .04; if (++frames > 50 && slowly > .024 && fine > .5) { fine = fine > .8 ? .7 : .5; frames = 0; slowly = .016; size(); } } } safe(render, play ? dt : 0); };
   let fine = 1, slowly = .016, frames = 0;
   const size = () => { W = Math.round(innerWidth * fine); H = Math.round(innerHeight * fine); const c = $('#sh-fx'); c.width = W; c.height = H; g = c.getContext('2d'); };
-  const setPlay = v => { play = v; $('#sh-play').textContent = v ? 'Pause' : 'Play'; v ? Sound.resume() : Sound.pause(); };
+  /* a pause is never silent: a fight, or anything that stopped by itself, says so in big letters, and every key or click goes on */
+  let warm = 0;
+  const setPlay = (v, why) => {
+    const was = play; play = v; $('#sh-play').textContent = v ? 'Pause' : 'Play'; v ? Sound.resume() : Sound.pause(); const held = !v && dlg.open && dlg.classList.contains('run') && !dlg.classList.contains('over') && !!(act || why), box = $('#sh-held');
+    dlg.classList.toggle('held', held); box.hidden = !held; if (held) { box.querySelector('p').textContent = why || 'Take a breath. Nobody will hit you while you are reading this.'; box.querySelector('button').focus({ preventScroll: true }); } if (v && !was && dlg.classList.contains('duel')) { warm = 1; toPad(); }
+  };
+  const toPad = () => $('#dl-pad').focus({ preventScroll: true });
   const begin = sound => { $('#sh-start').hidden = true; $('#show').classList.add('run'); if (Sound.init()) { Sound.set(sound); Sound.resume(); } knobs(); size(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
   const knobs = () => { $('#sh-snd').textContent = Sound.on ? 'Sound on' : 'Sound off'; $('#sh-snd').setAttribute('aria-pressed', Sound.on); $('#sh-soft').textContent = soft ? 'Soft light' : 'Full light'; $('#sh-soft').setAttribute('aria-pressed', soft); };
   const open = () => { dlg = $('#show'); reel = S; act = null; dlg.classList.remove('run', 'end', 'fight', 'over', 'choose'); $('#sh-start').hidden = false; dlg.showModal(); knobs(); };
   /* one scene that somebody else directs: the arena */
   const stage = (scene, a) => { dlg = $('#show'); reel = [scene]; act = a; painted = ''; dlg.classList.remove('end', 'over', 'choose'); dlg.classList.add('fight', 'run'); $('#sh-start').hidden = true; if (!dlg.open) dlg.showModal(); if (Sound.init()) Sound.resume(); size(); knobs(); enter(0); setPlay(true); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); $('#sh-play').focus(); };
-  const stop = () => { act?.closed?.(); act = null; cancelAnimationFrame(raf); play = false; Sound.hush(.2); setTimeout(() => { if (!play) Sound.pause(); }, 400); };
+  /* a new fight in the same window: the old one gives back mouse and keyboard first */
+  const leave = () => { const a = act; act = null; a && (a.leave || a.closed)?.(); };
+  const stop = () => { if (dlg.open) return; act?.closed?.(); act = null; cancelAnimationFrame(raf); play = false; dlg.classList.remove('held'); $('#sh-held').hidden = true; Sound.hush(.2); setTimeout(() => { if (!play) Sound.pause(); }, 400); };
   const wire = () => {
-    dlg = $('#show'); $('#sh-loud').onclick = () => begin(true); $('#sh-quiet').onclick = () => begin(false); $('#sh-play').onclick = () => setPlay(!play); $('#sh-prev').onclick = () => { enter(t > 3 ? cur : cur - 1); setPlay(true); }; $('#sh-next').onclick = () => { enter(cur + 1); setPlay(true); };
+    dlg = $('#show'); $('#sh-loud').onclick = () => begin(true); $('#sh-quiet').onclick = () => begin(false); $('#sh-play').onclick = () => setPlay(!play); $('#sh-held').onclick = () => setPlay(true); $('#sh-prev').onclick = () => { enter(t > 3 ? cur : cur - 1); setPlay(true); }; $('#sh-next').onclick = () => { enter(cur + 1); setPlay(true); };
     $('#sh-snd').onclick = () => { if (!Sound.ctx) Sound.init(); Sound.set(!Sound.on); knobs(); }; $('#sh-soft').onclick = () => { soft = !soft; knobs(); }; $('#sh-close').onclick = () => dlg.close(); $('#sh-again').onclick = () => { $('#show').classList.remove('end'); enter(0); setPlay(true); }; $('#sh-read').onclick = () => { dlg.close(); document.querySelector('[data-jump="0"]')?.click(); }; $('#sh-test').onclick = () => { dlg.close(); location.hash = 'test'; };
-    dlg.addEventListener('close', stop); dlg.addEventListener('keydown', e => { if (!dlg.classList.contains('run')) return; if (act) { if (act.key?.(e.key)) e.preventDefault(); } else if (e.key === 'ArrowRight') $('#sh-next').click(); else if (e.key === 'ArrowLeft') $('#sh-prev').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlay(!play); } if (e.key.toLowerCase() === 'm') $('#sh-snd').click(); });
-    addEventListener('resize', () => { if (dlg.open && dlg.classList.contains('run')) { size(); paint(reel[cur]); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && dlg.open && play) setPlay(false); });
+    dlg.addEventListener('close', stop); dlg.addEventListener('keydown', e => { if (!dlg.classList.contains('run')) return; if (act) { if (act.key?.(e.key)) e.preventDefault(); } else if (e.key === 'ArrowRight') $('#sh-next').click(); else if (e.key === 'ArrowLeft') $('#sh-prev').click(); if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!dlg.classList.contains('duel')) setPlay(!play); } if (e.key.toLowerCase() === 'm') $('#sh-snd').click(); });
+    addEventListener('resize', () => { if (dlg.open && dlg.classList.contains('run')) { size(); paint(reel[cur]); } }); const away = () => { if (dlg.open && play && !dlg.classList.contains('over') && !dlg.classList.contains('end')) setPlay(false, 'You were somewhere else for a moment, so everything waited for you.'); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) away(); }); addEventListener('blur', () => { if (dlg.classList.contains('duel') && $('#dl-offer').hidden) away(); });
+    /* in a fight the keyboard belongs to the fight: after a press on a button at the top it goes straight back */
+    $('#show .sh-ctl').addEventListener('click', e => { if (e.target.closest('button') && play && dlg.open && dlg.classList.contains('duel') && !dlg.classList.contains('over') && $('#dl-offer').hidden) toPad(); });
+    addEventListener('keydown', e => {
+      if (!dlg.open || e.ctrlKey || e.metaKey || e.altKey) return; const held = dlg.classList.contains('held');
+      if (held && !/^(Escape|Tab|Shift|F\d+|m|M)$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) setPlay(true); }
+      else if (!held && e.key.toLowerCase() === 'p' && dlg.classList.contains('duel') && !dlg.classList.contains('over')) { e.preventDefault(); setPlay(false); }
+    }, true);
     document.addEventListener('click', e => { if (e.target.closest('[data-show]')) open(); });
   };
   /* for tests: jump to a moment without waiting */
   const at = (i, sec) => { size(); enter(i); play = false; for (let x = 0; x < sec; x += .033) { step(.033); render(.033); } return cur; };
   const kit = { glow, lite, streak, pillar, jolt, blink, add, sparks, smoke, ring, blast, pod, beam, bolt, later, ship, shots, slam, tear, fires, embers, R, ease, clamp, lerp, still, say: h => { $('#sh-line').innerHTML = h ? `<span>${h}</span>` : ''; }, shade: v => { darkTo = v; }, get W() { return W; }, get H() { return H; }, get t() { return t; }, get g() { return g; }, get soft() { return soft; }, get s() { return state; } };
-  return { wire, open, at, S, kit, stage, run: sec => { play = false; for (let x = 0; x < sec; x += .033) { step(.033); render(.033); } }, length: S.length, seconds: S.reduce((a, s) => a + s.d, 0) };
+  return { wire, open, at, S, kit, stage, leave, run: sec => { play = false; for (let x = 0; x < sec; x += .033) { step(.033); render(.033); } }, length: S.length, seconds: S.reduce((a, s) => a + s.d, 0) };
 })();
 Show.wire();
