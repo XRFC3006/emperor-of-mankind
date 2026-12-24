@@ -13,15 +13,17 @@ The whole history of the Emperor from Warhammer 40,000, told as a website: twelv
 | Emperor | His names, powers, plan and mistakes |
 | Chronicle | Every event in order. Search it, filter it by Legion, or play it |
 | Heresy | 17 great battles, step by step. Seven of them have a plan that moves. Where every Legion was |
-| Map | Terra is the middle. 52 worlds with their distance in light years and kilometres, before and after the Great Rift |
+| Map | Terra is the middle. 52 worlds with their distance in light years and kilometres. Today the Great Rift cuts the Imperium in two: Sanctus in the south, Nihilus in the north |
 | Worlds | One long page each: land and life, history, relation to Terra, people, neighbours and connections with a drawing, battles, who else speaks about it |
 | Primarchs, Legions, People | One page each, with two forms for the fallen sons. Two Primarchs can be compared |
-| The women of the story | 16 women of the Heresy, 19 heroines of the 41st millennium, whole armies, novels with a heroine, and women who write them |
-| Arena | 18 brothers in 28 forms. Watch 153 pairs and 33 fights from the books, or fight a real duel yourself |
+| Arena | 18 brothers in 28 forms, and the Emperor. Choose your fighters like in a fighting game, for example Fulgrim before the fall against daemon prince Fulgrim. Watch, or fight a real duel yourself. A table explains who beats whom, and why |
 | Debates | 20 questions to vote on, a question of the week, theories, and ideas for the site. Visitors can ask their own questions |
-| Library | 179 pages about factions, chapters, heroes, weapons and words. More than 250 books in order, games and films, official videos, and 87 sources with links |
+| Library | 270 pages about factions, chapters, heroes, weapons and words, among them an arsenal with all flagships by name. A page for each of the 64 Heresy novels, for 33 series, 31 games and films and 70 official videos. 81 sources with links |
+| Most visited | The pages of the library, ranked by visits |
+| My saved pages | The star on every page saves it to read later. The list stays in the visitor's own browser and can be taken along as a link |
+| All responses | Everything that visitors have sent, the newest first |
 | Test | Five chapters with eight questions, and a glimpse of somebody after each one. 44 possible results |
-| Sound | Quiet music and air for every page, made live. One button turns it off everywhere |
+| Sound | Organ, choirs, strings and war drums for every page, made live. When you change the page, one piece of music melts into the next. One button turns it off everywhere |
 | Search | The magnifying glass at the top, or the / key. It forgives typing mistakes and shows what belongs together |
 
 ## What visitors send
@@ -36,6 +38,10 @@ Votes, comments, theories, questions and ideas arrive under **Issues**, and the 
 
 A theory from a visitor stands on the Theories page by itself. To make it one of the fixed ones, open `data/people.js`, find `const THEORIES`, and add or change an entry there. Then close the issue.
 
+## Visits
+
+Every page shows how often it was opened. The number comes from [Abacus](https://abacus.jasoncameron.dev), a free public counter without an account. It gets the name of the page, no cookies and no names. Like every server, it sees the IP address of the visitor for a moment. To switch it off, set `on: false` under `visits` in `data/site.js`. The counter is open, so the numbers are for fun and not proof.
+
 ## Comments without an account
 
 That would need a small database. It is not switched on. See `setup/COMMENTS.md`.
@@ -44,8 +50,10 @@ That would need a small database. It is not switched on. See `setup/COMMENTS.md`
 
 There is nothing to install or build. Open `index.html` in a browser.
 
-- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `planets1.js` and `planets2.js` (the long texts of the worlds), `ties.js` (what connects the worlds), `heresy.js`, `library.js` with `deep1.js` to `deep3.js` (the long texts of the library), `sources.js` (books, games and links), `women.js`, `tunes.js` (the music of each page), `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
-- `data/site.js` has the settings for visitor comments
+- `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `planets1.js` and `planets2.js` (the long texts of the worlds), `ties.js` (what connects the worlds), `heresy.js`, `library.js` with `deep1.js` to `deep3.js` (the long texts of the library), `sources.js` (books, games and links), `people2.js`, `tunes.js` (the music of each page), `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
+- `data/arsenal.js` holds the big arsenal, `data/shelf1.js` and `data/shelf2.js` the pages of the books, games and videos, `data/people2.js` more people, `data/father.js` the Emperor in the arena
+- `data/site.js` has the settings for visitor comments and for the visit counter
+- `js/marks.js` counts visits and keeps the saved pages, `js/deeds.js` draws the five numbers on the first page
 - `js/scenes.js` paints every picture from a short recipe, `js/globe.js` paints the planets, `js/map.js` the galaxy, `js/ties.js` finds the connections between worlds
 - `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound and the quiet music live (there are no audio files)
 - `js/test.js` scores the personality test

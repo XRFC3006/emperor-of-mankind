@@ -28,7 +28,8 @@ const CHAPTERS = [
 ];
 
 const EMPEROR = {
-  figures: [['50,000', 'years old, more or less'], ['20', 'sons made'], ['9', 'sons turned against him'], ['10,000', 'years on the Throne'], ['1,000', 'psykers a day to keep his light burning']],
+  /* the five numbers on the first page: number, what it is, one more line, which picture, where it leads */
+  figures: [['50,000', 'years old, more or less', 'Each stroke is a thousand years. The white one is our own time.', 'years', 'emperor'], ['20', 'sons made', 'Two of them nobody may name.', 'sons', 'primarchs'], ['9', 'sons turned against him', 'And nine stayed.', 'war', 'heresy'], ['10,000', 'years on the Throne', 'Each stroke is a century. He has not said a word since.', 'throne', 'lib-golden-throne'], ['1,000', 'psykers a day to keep his light burning', 'Count them. Each spark is one person.', 'souls', 'lib-astronomican']],
   names: [
     ['Neoth', 'What the oldest immortals call him. Perhaps his real name, perhaps only the first one he used.'],
     ['Alexander', 'Horus tells a story that points at Alexander the Great. His flagship also has the name of Alexander’s horse. Horus is not a good witness.'],

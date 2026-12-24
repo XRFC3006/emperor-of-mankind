@@ -138,13 +138,6 @@ const SOURCE_LIST = [
     ['Five good channels', 'https://www.grimdarkmagazine.com/top-5-warhammer-40k-lore-youtube-channels/', 'Chosen by Grimdark Magazine'],
     ['More channels', 'https://warhammerguild.com/guides/best-warhammer-lore-youtube', 'Oculus Imperia, Baldermort and others'],
     ['A list of podcasts', 'https://podcast.feedspot.com/warhammer_40000_podcasts/', 'Sorted by listeners']]],
-  ['Women in this universe', 'About the heroines, and about the women who play, paint and write.', [
-    ['Our page', '#women', 'All women of this site in one place'],
-    ['Leading ladies of the lore', 'https://zatu.com/blogs/features/leading-ladies-of-the-lore-a-look-at-ten-warhammer-women', 'Ten portraits, Lotara Sarrin among them'],
-    ['Notable women in the setting', 'https://warhammerguild.com/lore/40k-female-characters/', 'From Celestine to the Inquisition'],
-    ['Women among the Custodians', 'https://www.wargamer.com/warhammer-40k/female-adeptus-custodes', 'What changed in 2024'],
-    ['“I don’t play Warhammer 40k. But, suddenly, I really want to”', 'https://www.wargamer.com/warhammer-40k/never-played', 'What the new figures of 2026 mean to one reader'],
-    ['Women of Warhammer show their finest work', 'https://www.vice.com/en/article/women-of-warhammer-show-us-their-finest-work/', 'Painters talk about their hobby']]],
   ['Games', 'Many people came to this story through a computer.', [
     ['All computer games', 'https://www.wargamer.com/warhammer-40k-games', 'A list by Wargamer'],
     ['The best ones', 'https://www.space.com/best-warhammer-40k-games-of-all-time', 'A ranking by Space.com'],

@@ -15,6 +15,21 @@ const Scenes = (() => {
 
   /* things that stand on a ridge: (g, x, y, size, r, col, S) */
   const THINGS = {
+    /* our own walking cathedral: a church with towers on two legs like bastions */
+    walker(g, x, y, s, r, col, S) {
+      const k = s / 112, P = (pts, c = col) => poly(g, pts.map(([a, b]) => [x + a * k, y + b * k]), c), box = (a, b, w, h, c = col) => { g.fillStyle = c; g.fillRect(x + a * k, y + b * k, w * k, h * k); }, L = S.win || '#ffc774', dark = mix(col, '#000000', .35), edge = mix(col, S.haze, .28);
+      const tower = (a, b, w, h, sp) => { box(a - w / 2, b - h, w, h); box(a - w / 2, b - h, w * .22, h, edge); P([[a - w * .62, b - h], [a + w * .62, b - h], [a, b - h - sp]]); box(a - w * .62, b - h - .6, w * 1.24, 1.5, edge); g.fillStyle = L; for (let q = 3; q < h - 2; q += 5) { g.globalAlpha = .5 + r() * .5; g.fillRect(x + (a - w * .12) * k, y + (b - q - 2.6) * k, w * .24 * k, 2.6 * k); } g.globalAlpha = 1; g.fillRect(x + (a - .15) * k, y + (b - h - sp - 3) * k, .3 * k, 3.4 * k); };
+      glow(g, x, y - 62 * k, 62 * k, L, .2);
+      /* legs: the left one stands, the right one has just been set down */
+      P([[-20, -44], [-6, -44], [-14, -24], [-13, -8], [-31, -8], [-28, -26]]); P([[6, -44], [21, -44], [33, -27], [37, -8], [19, -8], [17, -24]]); for (const [a, w] of [[-22, 24], [28, 26]]) { P([[a - w / 2, -9], [a + w / 2, -9], [a + w * .62, 1], [a - w * .62, 1]]); for (let q = 0; q < 5; q++) box(a - w / 2 + q * w / 4.6, -11, w * .1, 2.4); g.fillStyle = L; g.globalAlpha = .9; g.beginPath(); g.arc(x + a * k, y - 4 * k, 2 * k, Math.PI, 0); g.rect(x + (a - 2) * k, y - 4 * k, 4 * k, 4.4 * k); g.fill(); g.globalAlpha = 1; } box(-29, -28, 14, 3.4, edge); box(18, -29, 15, 3.4, edge);
+      /* body, with a round window in which the fire burns */
+      P([[-25, -46], [25, -46], [17, -37], [-17, -37]], dark); P([[-31, -68], [31, -68], [23, -45], [-23, -45]]); P([[-31, -68], [-26, -68], [-19, -45], [-23, -45]], edge); glow(g, x, y - 56 * k, 15 * k, L, .9); g.fillStyle = mix(L, '#ffffff', .35); g.beginPath(); g.arc(x, y - 56 * k, 6.4 * k, 0, 7); g.fill(); g.strokeStyle = dark; g.lineWidth = .8 * k; for (let q = 0; q < 6; q++) { g.beginPath(); g.moveTo(x, y - 56 * k); g.lineTo(x + Math.cos(q * 1.047) * 6.4 * k, y - 56 * k + Math.sin(q * 1.047) * 6.4 * k); g.stroke(); } g.beginPath(); g.arc(x, y - 56 * k, 3 * k, 0, 7); g.stroke();
+      /* arms with long guns */
+      for (const q of [-1, 1]) { P([[q * 30, -67], [q * 41, -65], [q * 45, -50], [q * 36, -48]]); P([[q * 37, -53], [q * 47, -53], [q * 49, -30], [q * 45, -22], [q * 40, -22], [q * 36, -30]], dark); glow(g, x + q * 42.6 * k, y - 22 * k, 5 * k, L, .7); }
+      /* the platform, and on it the church */
+      box(-43, -71, 86, 4); for (let q = 0; q < 15; q++) box(-43 + q * 5.95, -73, 2.8, 2.4); tower(-36, -71, 7, 13, 9); tower(36, -71, 7, 13, 9); g.strokeStyle = col; g.lineWidth = 1.2 * k; for (const q of [-1, 1]) for (const h of [80, 86]) { g.beginPath(); g.moveTo(x + q * 34 * k, y - (h - 4) * k); g.quadraticCurveTo(x + q * 27 * k, y - (h + 3) * k, x + q * 20 * k, y - h * k); g.stroke(); }
+      tower(-21, -71, 9, 25, 14); tower(21, -71, 9, 25, 14); box(-15, -88, 30, 17); P([[-16, -88], [16, -88], [0, -101]]); tower(0, -96, 5, 6, 14); g.fillStyle = L; for (const a of [-10, -4.7, .7, 6]) { g.globalAlpha = .65 + r() * .35; g.beginPath(); g.arc(x + (a + 2) * k, y - 82 * k, 1.7 * k, Math.PI, 0); g.rect(x + (a + .3) * k, y - 82 * k, 3.4 * k, 8 * k); g.fill(); } g.globalAlpha = 1; glow(g, x, y - 93 * k, 5 * k, L, .8);
+    },
     spire(g, x, y, h, r, col, S) {
       const w = h * (.13 + r() * .06), k = r() < .5;
       poly(g, [[x - w, y + h * .2], [x - w, y - h * .42], [x - w * 1.15, y - h * .45], [x - w * 1.15, y - h * .49], [x - w * .84, y - h * .49], [x - w * .74, y - h * .68], [x - w * .62, y - h * .49], [x - w * .46, y - h * .5], [x - w * .46, y - h * .7], [x - w * .56, y - h * .72], [x - w * .34, y - h * .75], [x, y - h * (k ? 1 : 1.12)], [x + w * .34, y - h * .75], [x + w * .56, y - h * .72], [x + w * .46, y - h * .7], [x + w * .46, y - h * .5], [x + w * .62, y - h * .49], [x + w * .74, y - h * .68], [x + w * .84, y - h * .49], [x + w * 1.15, y - h * .49], [x + w * 1.15, y - h * .45], [x + w, y - h * .42], [x + w, y + h * .2]], col);
@@ -137,6 +152,7 @@ const Scenes = (() => {
 
 /* Recipes. land: [ridge kind, height, rise, thing, size, density, colour] from far to near. fx = particles */
 const SCENES = {
+  walker: { sky: ['#0b0a12', '#2b1c2c', '#7a3a2c', '#e59a52'], sun: [.8, .5, 7, '#ffd9a0'], stars: 60, clouds: [16, '#3a2430', '#8a4a34', .08, .5], far: '#6b3a30', near: '#0a0607', haze: '#c9784a', rim: '#ffd9a0', win: '#ffcf7a', mist: .55, at: .8, fires: [[.1, .86, 6], [.4, .9, 5]], land: [['rough', .78, 9, 'spire', 14, 26], ['rough', .9, 4, 'walker', 76, .1, '#241519'], ['rough', .95, 6, 'fort', 9, 7], ['rough', 1.02, 5, 'spire', 12, 6]], fx: 'ash' },
   void: { sky: ['#0c0b0d', '#17151a', '#221e22'], far: '#2b272c', near: '#0b0a0b', haze: '#2a262b', lamp: '#8d8691', hall: 1, plinths: 1, fx: 'dust' },
   caliban: { sky: ['#0c1a17', '#1d3a2f', '#5d7f5c', '#b9c48d'], sun: [.68, .42, 4, '#e6e2a6'], far: '#4f7a5f', near: '#050d0a', haze: '#8fae86', rim: '#e9efb8', mist: .55, win: '#ffd68a', at: .3, land: [['peak', .62, 30], ['rough', .68, 14, 'fort', 26, .5], ['rough', .74, 12, 'tree', 13, 34], ['rough', .84, 12, 'tree', 20, 24], ['rough', 1.02, 12, 'tree', 36, 13]], fx: 'dust' },
   chemos: { sky: ['#4b4750', '#7d727b', '#b7a3a0', '#e0cbb8'], sun: [.36, .34, 3.4, '#fff0dc'], moons: [[.5, .26, 2.6, '#fff3e4']], far: '#9a8b90', near: '#1c171f', haze: '#cbb8b2', rim: '#fff4e6', mist: .6, win: '#ffd9a0', smoke: '#5d5460', land: [['rough', .64, 8, 'hab', 24, 9], ['rough', .76, 8, 'hab', 32, 7], ['rough', .96, 10, 'hab', 44, 4]], fx: 'ash' },

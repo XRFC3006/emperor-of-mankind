@@ -1,4 +1,4 @@
-/* Women of the Heresy: full pages (added to PEOPLE), and the page that brings all women of the site together */
+/* More people of the Heresy with a full page (added to PEOPLE), more names from the novels, and good books about one person */
 PEOPLE.push(
 { id: 'krole', g: 'throne', name: 'Jenetia Krole', t: 'Commander of the Silent Sisterhood', sc: 'webway', ac: '#d6ecf2',
   one: 'The emptiest soul in the Imperium. People forget her while they are looking at her, and daemons do not get the time to.',
@@ -79,22 +79,31 @@ PEOPLE.push(
   did: [['Youth of Perturabo', 'Is the only friend that he has.'], ['About 005.M31', 'Meets him again in the burning city and tells him the truth.'], ['The same evening', 'He kills her with his own hands. When it is quiet again, he knows that there is no way back.']],
   odd: `Horus did not have to persuade Perturabo any more. He only had to say that he would forgive him.`, l: [4], see: [] }
 );
-const WOMEN = {
-  /* pages of our own, by moment */
-  heresy: ['erda', 'astarte', 'krole', 'kendel', 'sisters', 'keeler', 'oliton', 'ravallion', 'euten', 'sureka', 'andromeda', 'zeth', 'dalia', 'sarrin', 'cyrene', 'calliphone'],
-  now: ['vahl', 'celestine', 'greyfax', 'ursula-creed', 'lesk', 'raine', 'criid', 'kesh', 'stern', 'danica', 'dominica', 'sabbat', 'bequin', 'amberley', 'yvraine', 'jain-zar', 'lelith', 'malys', 'shadowsun'],
-  armies: [['Sisters of Battle', 'The army of the Church: faith, fire and power armour', 'lib-adepta-sororitas', 'golden'], ['Sisters of Silence', 'Women without a soul in the Warp. Magic dies near them', 'sisters', 'cell'], ['Howling Banshees', 'Aeldari who scream before they strike', 'lib-jain-zar', 'webway'], ['Astra Militarum', 'Half of the greatest army of mankind', 'lib-astra-militarum', 'siege'], ['Knights and Titans', 'Ladies and queens in walking castles', 'lib-imperial-knights', 'mars'], ['The Custodians', 'Ten thousand, women and men', 'lib-custodes-f', 'gate']],
-  more: [
-    ['Mohana Mankata Vi', 'The Great Mother of the Legio Solaria, a Titan Legion that was led by women. They burned at Beta-Garmon, and they did not run.', 'Titandeath'],
-    ['Jaya D’Arcus', 'A baroness who was in prison because her world had fallen. The Emperor’s people let her out, and she rode against daemons in a Knight, deep under the Palace.', 'The Master of Mankind'],
-    ['Zenobi Adedeji', 'A factory girl who carries the flag of her regiment to Terra. The reader does not learn until the end for whom she is really fighting.', 'The First Wall'],
-    ['Petronella Vivar', 'A rich poet who was allowed to write the story of Horus. She learned more than one may survive.', 'False Gods'],
-    ['Camille Shivani', 'She touches old things and sees who held them. On Prospero that was a gift, until the Wolves came.', 'A Thousand Sons'],
-    ['Aenid Rathbone', 'One of the people who kept the government of Terra running in the war, although the sky was falling down.', 'The Siege of Terra'],
-    ['Aldana Agathe', 'A marshal who held a line of the Palace with tired soldiers when all of the gods had other things to do.', 'The End and the Death'],
-    ['Heliosa-78', 'The leader of the gene-witches on Luna. She gave the Emperor what he wanted, so that her people would live.', 'Stories about Luna']
-  ],
-  books: [
+/* names that do not have a page of their own: [name, who that is, where to read it] */
+const PEOPLE_MORE = [
+  ['Kyril Sindermann', 'He travelled with the fleets and preached that there are no gods. Then he saw a daemon. At the end he helped to start a new church, and never was quite sure about it.', 'Horus Rising, the Siege of Terra'],
+  ['Saul Tarvitz', 'A captain who was never the best at anything. He could have flown away from Isstvan III. He flew down, to warn the others.', 'Galaxy in Flames'],
+  ['Mohana Mankata Vi', 'The Great Mother of the Legio Solaria. At Beta-Garmon her Titans burned, and they did not run.', 'Titandeath'],
+  ['Argel Tal', 'A Word Bearer with a daemon in his body and a conscience in his head. The two did not get along.', 'The First Heretic, Betrayer'],
+  ['John Grammaticus', 'He speaks every language there is. He worked for aliens who wanted Horus to win, and then he changed sides.', 'Legion, The End and the Death'],
+  ['Jaya D’Arcus', 'A baroness who was in prison because her world had fallen. The Emperor’s people let her out, and she rode against daemons in a Knight, deep under the Palace.', 'The Master of Mankind'],
+  ['Barabas Dantioch', 'An Iron Warrior who stayed loyal. He was ill, tired and brilliant, and he lit the second light of the galaxy.', 'The Unremembered Empire, Pharos'],
+  ['Zenobi Adedeji', 'A factory girl who carries the flag of her regiment to Terra. The reader does not learn until the end for whom she is really fighting.', 'The First Wall'],
+  ['Shadrak Meduson', 'After Isstvan V he led the men who had no Legion any more, with hit and run, for years.', 'Old Earth'],
+  ['Petronella Vivar', 'A rich poet who was allowed to write the story of Horus. She learned more than one may survive.', 'False Gods'],
+  ['Kasper Hawser', 'A scholar who wanted to hear the songs of the Space Wolves. Somebody else was listening through him.', 'Prospero Burns'],
+  ['Camille Shivani', 'She touches old things and sees who held them. On Prospero that was a gift, until the Wolves came.', 'A Thousand Sons'],
+  ['Basilio Fo', 'A very old, very polite monster in a cell under the Palace. He knows how to kill every Space Marine at once.', 'Saturnine, The End and the Death'],
+  ['Aldana Agathe', 'A marshal who held a line of the Palace with tired soldiers when all of the gods had other things to do.', 'The End and the Death'],
+  ['Zagreus Kane', 'When Mars fell, he fled to Terra with the plans that mattered, and led the loyal half of the priests.', 'Mechanicum'],
+  ['Aenid Rathbone', 'One of the people who kept the government of Terra running although the sky was falling down.', 'The Siege of Terra']
+];
+/* one book, one person: [title, writer, one line, where to read about it here] */
+const ONE_PERSON = [
+    ['Sigismund: The Eternal Crusader', 'John French', 'The best sword of the Imperium tells his life, and does not spare himself.', 'sigismund'],
+    ['Luther: First of the Fallen', 'Gav Thorpe', 'He sits in a cell for ten thousand years and tells a different truth to everybody who asks.', 'luther'],
+    ['Helsreach', 'Aaron Dembski-Bowden', 'A chaplain who does not want to be there holds a city that cannot be held.', 'lib-grimaldus'],
+    ['Dante', 'Guy Haley', 'The oldest Space Marine, from the first day to the day when he is too tired to go on.', 'lib-dante'],
     ['Honourbound', 'Rachel Harrison', 'Commissar Severina Raine and her riflemen, against a cult and against her own past.', 'lib-raine'],
     ['Cadia Stands, Cadian Honour, Hell’s Last', 'Justin D Hill', 'Minka Lesk grows up, from a trainee to a captain.', 'lib-lesk'],
     ['Creed: Ashes of Cadia', 'Jude Reid', 'Ursula Creed goes back to the broken planet and looks for what her father has left there.', 'lib-ursula-creed'],
@@ -109,13 +118,4 @@ const WOMEN = {
     ['Shadowsun: The Patient Hunter', 'Phil Kelly', 'The commander of the T’au, alone against a plague.', 'lib-shadowsun'],
     ['Betrayer', 'Aaron Dembski-Bowden', 'For Lotara Sarrin, among other things. Heresy, book 24.', 'sarrin'],
     ['Scars and The Path of Heaven', 'Chris Wraight', 'For Ilya Ravallion and her Khan. Heresy, books 28 and 36.', 'ravallion']
-  ],
-  writers: [['Rachel Harrison', 'Severina Raine, Mark of Faith, and very good horror stories'], ['Danie Ware', 'The Sisters of the Bloody Rose'], ['Jude Reid', 'Ursula Creed, and stories from the trenches'], ['Victoria Hayward', 'Deathworlder'], ['Sarah Cawkwell', 'The Gildar Rift, a novel about the Silver Skulls']],
-  play: [
-    ['Rogue Trader', 'A big role-playing game. You choose who you are, and Cassia, Argenta and Idira travel with you.', 'Computer game, 2023'],
-    ['Darktide', 'Four prisoners against a plague. You build your own character, woman or man.', 'Computer game, 2022'],
-    ['Necromunda: House Escher', 'A gang of women from the lower city, with chemicals, big cats and big hair.', 'Figures and board game'],
-    ['Adepta Sororitas', 'A whole army of women, and one of the most beautiful ones to paint.', 'Figures'],
-    ['Pariah Nexus', 'A Sister of Battle and a Salamander alone on a silent world.', 'Animated series, 2023']
-  ]
-};
+  ];

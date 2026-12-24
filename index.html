@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Emperor of Mankind</title>
-<meta name="claude:search" content="A dark, cinematic history of the Emperor of Mankind from Warhammer 40,000, told in twelve painted chapters, with pages for his twenty Primarch sons, their Legions, the women who changed the war, Malcador, the Custodians and fan theories that visitors can add to and edit. Take a personality test in five chapters, with cinematic glimpses in between, to find out which Primarch or character you really are, compare two Primarchs, read a strictly ordered timeline or play it as slides. Fan wiki, lore archive, quiz.">
+<meta name="claude:search" content="A dark, cinematic history of the Emperor of Mankind from Warhammer 40,000, told in twelve painted chapters, with pages for his twenty Primarch sons, their Legions, Malcador, the Custodians and fan theories that visitors can add to and edit. Take a personality test in five chapters, with cinematic glimpses in between, to find out which Primarch or character you really are, compare two Primarchs, read a strictly ordered timeline or play it as slides. Fan wiki, lore archive, quiz.">
 <meta name="description" content="The whole history of the Emperor of Mankind, his twenty sons and their Legions, and a hard test in five chapters: who are you really? An unofficial Warhammer 40,000 fan archive.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website">
@@ -19,8 +19,11 @@
 <body>
 <div id="top"><div class="wrap"><a class="logo" href="#home">The Emperor of Mankind</a>
 <button id="open-find" type="button" aria-label="Search the site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span><span class="more">people, battles, books</span></button>
+<a id="my" href="#saved" aria-label="My saved pages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg><b></b></a>
 <nav class="scroll" aria-label="Main"><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#heresy">Heresy</a><a href="#map">Map</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#arena">Arena</a><a href="#debates">Debates</a><a href="#library">Library</a><a class="t" href="#test">Take the test</a></nav></div></div>
 <main id="view"><h1 class="wrap" style="padding-block:20vh">The Emperor of Mankind</h1></main>
+<button id="starf" type="button" data-star="home" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg></button>
+<p id="toast" role="status" hidden></p>
 <button id="snd" type="button" hidden>Sound on</button>
 <button id="back" type="button" hidden><b>Back</b><span></span></button>
 <footer><div class="wrap">
@@ -38,6 +41,7 @@
 <div id="sh-end"><div class="btns"><button id="sh-read" class="btn on" type="button">Read the full story</button><button id="sh-test" class="btn alt2" type="button">Who would you be?</button><button id="sh-again" class="btn alt2" type="button">Play again</button></div></div>
 <div id="fg-hud"><div><b id="fg-an"></b><u><i id="fg-ah"></i></u><u class="ft"><i id="dl-af"></i><em>Balance</em></u><u class="br"><i id="dl-ab"></i><em>Breath</em></u></div><div><b id="fg-bn"></b><u><i id="fg-bh"></i></u><u class="ft"><i id="dl-bf"></i><em>Balance</em></u><span id="dl-eye"><svg viewBox="0 0 40 24" aria-hidden="true"><path class="lid" d="M2 12Q20 -6 38 12Q20 30 2 12Z"/><circle cx="20" cy="12" r="6"/></svg><em>He reads you</em></span></div></div>
 <div id="dl-next" aria-hidden="true"></div>
+<div id="dl-stand" role="timer" hidden><b></b><u><i></i></u></div>
 <div id="dl-pad" tabindex="-1" role="group" aria-label="Your moves"><button type="button" data-b="guard"><b>Guard</b><small>Right click or A</small></button><button type="button" data-b="step"><b>Step</b><small>Wheel or Space</small></button><button type="button" data-b="strike"><b>Strike</b><small>Left click or D</small></button><button type="button" data-b="gift"><b id="dl-gift"></b><small>Both buttons or F</small></button></div>
 <div id="dl-offer" role="dialog" aria-label="An offer" hidden></div>
 <div id="fg-end" role="status"></div>
@@ -52,11 +56,12 @@
 <script src="data/story.js"></script>
 <script src="data/more.js"></script>
 <script src="data/people.js"></script>
-<script src="data/women.js"></script>
+<script src="data/people2.js"></script>
 <script src="data/emperor.js"></script>
 <script src="data/words.js"></script>
 <script src="data/fights.js"></script>
 <script src="data/duel.js"></script>
+<script src="data/father.js"></script>
 <script src="data/worlds.js"></script>
 <script src="data/planets1.js"></script>
 <script src="data/planets2.js"></script>
@@ -78,10 +83,15 @@
 <script src="data/deep1.js"></script>
 <script src="data/deep2.js"></script>
 <script src="data/deep3.js"></script>
+<script src="data/arsenal.js"></script>
+<script src="data/shelf1.js"></script>
+<script src="data/shelf2.js"></script>
 <script src="data/sources.js"></script>
 <script src="js/social.js"></script>
 <script src="js/heresy.js"></script>
 <script src="js/library.js"></script>
+<script src="js/deeds.js"></script>
+<script src="js/marks.js"></script>
 <script src="js/app.js"></script>
 <script src="js/show.js"></script>
 <script src="js/glimpse.js"></script>

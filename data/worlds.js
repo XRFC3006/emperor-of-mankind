@@ -3,12 +3,16 @@
    the official maps by eye, and worlds that were never put on a map are marked in LOST and only stand where the stories make them likely.
    in: this world is shown inside another marker. k: how the globe is painted (see js/globe.js). f: heart, home, war, lost, life.
    s: short text. t: long text. p: Primarchs. e: events. now: 1 only after the Great Rift */
-const SEGMENTS = [['Segmentum Solar', -1, -15.6], ['Segmentum Obscurus', 8, 51], ['Segmentum Pacificus', -21, 1], ['Segmentum Tempestus', -7, -32], ['Ultima Segmentum', 57, 6.5]];
+const SEGMENTS = [['Segmentum Solar', -1, -16.2], ['Segmentum Obscurus', -20, 46], ['Segmentum Pacificus', -23, -2], ['Segmentum Tempestus', -9, -33], ['Ultima Segmentum', 74, 29]];
 const PLACE = {
-  terra: [0, 0], cthonia: [-4.6, 5.4], ullanor: [7.6, 6.5], betagarmon: [9.6, -5], molech: [-9.5, -8.5], necromunda: [1, -11.5], inwit: [-9, 12.5], barbarus: [-15, 16.5], vostroya: [-6, 21], medusa: [-16, 28],
-  eye: [-5, 34.5], cadia: [4.5, 29], fenris: [6, 20], vigilus: [17, 29], caliban: [13, 38], davin: [24, 46], olympia: [28, 31.5], prospero: [39, 38], baal: [52, 31], nostramo: [64, 25], rift: [42.5, 19.5],
-  isstvan3: [21, 14], nikaea: [27, 7.5], maelstrom: [35, 9], chogoris: [45, 5.5], nocturne: [55, 11], hadex: [66, 15], tsagualsa: [72, 7], tau: [65, -2], thessala: [52, -1], catachan: [44, -7], chemos: [31, -1.5], valhalla: [21, -2],
-  khur: [28, -11], colchis: [38, -18], macragge: [56, -16], sotha: [69, -11], calth: [61, -25], nuceria: [47, -28], signus: [33, -31], deliverance: [18, -23], tallarn: [9, -31], krieg: [1, -23], ophelia: [-10, -20]
+  /* on the Rift itself */
+  eye: [-13, 19.5], cadia: [-4.5, 16.8], rift: [26, 9.4], hadex: [67, 8.2],
+  /* north of it: Imperium Nihilus */
+  medusa: [-15.5, 30], barbarus: [-6, 38], vostroya: [-2, 26.5], vigilus: [12, 22], caliban: [9, 34], isstvan3: [21, 29.5], davin: [22, 43], valhalla: [28.5, 18.5], olympia: [33, 29], prospero: [43, 24], chemos: [44, 37], baal: [54, 21.5], nostramo: [65, 18.5],
+  /* south of it: Imperium Sanctus, with Terra in the middle of the map */
+  terra: [0, 0], cthonia: [-6.2, 5.8], ullanor: [9, 4.4], fenris: [15.5, 7.6], betagarmon: [9.6, -5], molech: [-9.5, -8.5], necromunda: [1, -11.5], inwit: [-11.5, 9.5],
+  nikaea: [24.5, -3], maelstrom: [36.5, 1], chogoris: [46.5, .5], nocturne: [57, 0], tsagualsa: [75, -2.5], tau: [66, -5], thessala: [52, -6.5], catachan: [44, -9.5],
+  khur: [28, -12], colchis: [38, -19], macragge: [57, -17], sotha: [70, -14], calth: [64, -27], nuceria: [48, -28], signus: [33, -31], deliverance: [18, -23], tallarn: [9, -31], krieg: [1, -23], ophelia: [-10, -20]
 };
 /* never placed exactly by an official source, as far as we know */
 const LOST = ['barbarus', 'davin', 'isstvan3', 'nikaea', 'signus', 'molech', 'khur', 'thessala', 'inwit', 'colchis', 'chemos', 'nuceria', 'medusa', 'valhalla', 'tallarn'];
