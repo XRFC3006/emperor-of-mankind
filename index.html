@@ -35,8 +35,10 @@
 <p id="sh-title"></p><p id="sh-line" aria-live="polite"></p>
 <div id="sh-start"><div><h2>The story of the Emperor</h2><p>Sixteen scenes, about four minutes. Turn the sound up and dim the lights.</p><p class="warn">There are flashes of light and loud moments. If flashing light is a problem for you, press “Soft light” first.</p><div class="btns"><button id="sh-loud" class="btn on" type="button">Play with sound</button><button id="sh-quiet" class="btn alt2" type="button">Play without sound</button></div></div></div>
 <div id="sh-end"><div class="btns"><button id="sh-read" class="btn on" type="button">Read the full story</button><button id="sh-test" class="btn alt2" type="button">Who would you be?</button><button id="sh-again" class="btn alt2" type="button">Play again</button></div></div>
-<div id="fg-hud"><div><b id="fg-an"></b><u><i id="fg-ah"></i></u></div><div><b id="fg-bn"></b><u><i id="fg-bh"></i></u></div></div>
-<div id="fg-pick" role="group" aria-label="Your move"><button type="button" data-mv="0"><b>1</b><span>Attack<small>beats his special move</small></span></button><button type="button" data-mv="1"><b>2</b><span>Guard<small>beats his attack</small></span></button><button type="button" data-mv="2"><b>3</b><span><em id="fg-gift"></em><small>beats his guard</small></span></button></div>
+<div id="fg-hud"><div><b id="fg-an"></b><u><i id="fg-ah"></i></u><u class="ft"><i id="dl-af"></i><em>Balance</em></u><u class="br"><i id="dl-ab"></i><em>Breath</em></u></div><div><b id="fg-bn"></b><u><i id="fg-bh"></i></u><u class="ft"><i id="dl-bf"></i><em>Balance</em></u><span id="dl-eye"><svg viewBox="0 0 40 24" aria-hidden="true"><path class="lid" d="M2 12Q20 -6 38 12Q20 30 2 12Z"/><circle cx="20" cy="12" r="6"/></svg><em>He reads you</em></span></div></div>
+<div id="dl-next" aria-hidden="true"></div>
+<div id="dl-pad" tabindex="-1" role="group" aria-label="Your moves"><button type="button" data-b="guard"><b>Guard</b><small>A</small></button><button type="button" data-b="step"><b>Step</b><small>S</small></button><button type="button" data-b="strike"><b>Strike</b><small>D</small></button><button type="button" data-b="gift"><b id="dl-gift"></b><small>F</small></button></div>
+<div id="dl-offer" role="dialog" aria-label="An offer" hidden></div>
 <div id="fg-end" role="status"></div>
 <div class="sh-ctl"><button id="sh-prev" type="button">Back</button><button id="sh-play" type="button">Pause</button><button id="sh-next" type="button">Next</button><span id="sh-n"></span><button id="sh-snd" type="button">Sound on</button><button id="sh-soft" type="button">Full light</button><button id="sh-close" type="button">Close</button></div>
 <div class="sh-pr"><i id="sh-bar"></i></div></dialog>
@@ -48,6 +50,7 @@
 <script src="data/emperor.js"></script>
 <script src="data/words.js"></script>
 <script src="data/fights.js"></script>
+<script src="data/duel.js"></script>
 <script src="data/worlds.js"></script>
 <script src="data/site.js"></script>
 <script src="data/test.js"></script>
@@ -55,6 +58,7 @@
 <script src="js/test.js"></script>
 <script src="js/globe.js"></script>
 <script src="js/map.js"></script>
+<script src="js/duel.js"></script>
 <script src="js/arena.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/app.js"></script>
