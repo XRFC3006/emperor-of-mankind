@@ -21,5 +21,5 @@ const Ties = (() => {
   /* one short reason for a step on that way */
   const why = (x, y) => { const p = pair(x, y); return p.tie || (p.people[0] ? `${p.people[0].name} was on both worlds.` : p.wars[0] ? p.wars[0].s : p.moments[0] ? p.moments[0].t + '.' : p.kin?.t ? `${p.kin.a} and ${p.kin.b}: ${p.kin.t.toLowerCase()}.` : ''); };
   const all = ids => { const R = ids.map(i => ROLE[i] || {}); return Object.keys(R[0] || {}).filter(k => R.every(r => r[k])).map(k => ({ k, ...man(k), s: R.map(r => r[k]) })).filter(p => p.name); };
-  return { pair, best, way, why, all, feed, by, plain };
+  return { pair, best, way, why, all, feed, by, plain, rx };
 })();

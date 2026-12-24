@@ -16,7 +16,7 @@ const Sound = (() => {
     const wave = h => ctx.createPeriodicWave(new Float32Array(h.length + 1), new Float32Array([0, ...h])); warm = wave([1, .42, .22, .11, .06, .03]); reed = wave([1, .05, .24, .02, .07]); return true;
   };
   const N = n => 440 * 2 ** ((n - 69) / 12), shape = (o, t) => t === 'sawtooth' ? o.setPeriodicWave(warm) : t === 'square' ? o.setPeriodicWave(reed) : o.type = t;
-  const send = (n, rev) => { n.connect(out); if (rev) { const s = ctx.createGain(); s.gain.value = rev; n.connect(s); s.connect(wet); } };
+  const send = (n, rev) => { n.connect(dest || out); if (rev) { const s = ctx.createGain(); s.gain.value = rev; n.connect(s); s.connect(wet); } };
   const env = (g, a, d, at) => { const v = ctx.createGain(), up = Math.max(.012, a); v.gain.setValueAtTime(.0001, at); v.gain.linearRampToValueAtTime(g, at + up); v.gain.setTargetAtTime(.0001, at + up, Math.max(.03, (d - up) / 4.2)); return v; };
   const tone = (f, o = {}) => { if (!ctx || !on) return; let { to = f, t = 0, d = 1, type = 'sine', g = .2, a = .012, rev = .3, det = 0, lp } = o; const at = ctx.currentTime + t, n = ctx.createOscillator(), hi = Math.max(f, to), v = env(g * (hi > 900 ? 900 / hi : 1), a, d, at), l = ctx.createBiquadFilter(); shape(n, type); n.detune.value = det; n.frequency.setValueAtTime(f, at); if (to !== f) n.frequency.exponentialRampToValueAtTime(Math.max(16, to), at + d * .8); l.Q.value = .3; l.frequency.value = Math.min(lp ? lp * .8 : 2600, 2600); n.connect(l); l.connect(v); send(v, rev); n.start(at); n.stop(at + d + .35); };
   const noise = (o = {}) => { if (!ctx || !on) return; let { t = 0, d = 1, g = .2, a = .02, type = 'lowpass', f = 800, to = f, q = .5, rev = .4 } = o; if (type === 'highpass') { type = 'bandpass'; f = Math.min(f, 1300); g *= .5; } f = Math.min(f, 1900); to = Math.min(to, 1900); const at = ctx.currentTime + t, n = ctx.createBufferSource(), l = ctx.createBiquadFilter(), v = env(g * 1.5, Math.max(.018, a), d, at); n.buffer = nb; n.loop = true; l.type = type; l.Q.value = Math.min(q, .9); l.frequency.setValueAtTime(f, at); l.frequency.exponentialRampToValueAtTime(Math.max(30, to), at + d * .9); n.connect(l); l.connect(v); send(v, rev); n.start(at, Math.random() * 3); n.stop(at + d + .35); };
@@ -55,34 +55,63 @@ const Sound = (() => {
   };
   const hush = (d = 1) => { if (!ctx) return; const at = ctx.currentTime; for (const b of beds) { b.v.gain.cancelScheduledValues(at); b.v.gain.setValueAtTime(b.v.gain.value, at); b.v.gain.linearRampToValueAtTime(.0001, at + d); b.ns.forEach(n => { try { n.stop(at + d + .1); } catch {} }); } beds = []; };
 
-  /* quiet music that writes itself: slow chords, now and then one note of a piano. s: seconds for a chord, k: how often a note, pulse: a far drum */
-  const TUNES = {
-    hall: { s: 10, k: .5, c: [[38, 45, 53, 60], [34, 46, 53, 62], [41, 48, 57, 60], [36, 43, 55, 62]] },
-    mirror1: { s: 10, k: .62, c: [[38, 45, 53, 60, 64], [34, 41, 53, 57, 62], [41, 48, 52, 57, 60], [36, 43, 55, 59, 62]] },
-    mirror2: { s: 10, k: .56, c: [[40, 47, 55, 59], [36, 43, 55, 59], [45, 52, 55, 60], [38, 45, 54, 57]] },
-    mirror3: { s: 11, k: .5, c: [[43, 50, 58, 62], [39, 46, 55, 58], [36, 48, 55, 63], [38, 45, 57, 62]] },
-    mirror4: { s: 11, k: .44, pulse: .1, c: [[36, 43, 51, 58], [32, 44, 51, 55], [41, 48, 56, 60], [31, 43, 50, 58]] },
-    mirror5: { s: 12, k: .36, pulse: .12, c: [[38, 45, 50, 57], [34, 41, 50, 58], [31, 43, 50, 53], [33, 45, 49, 57]] },
-    dawn: { s: 12, k: .4, c: [[38, 45, 50, 57], [36, 43, 50, 55], [34, 46, 53, 57], [38, 45, 52, 57]] },
-    crusade: { s: 9, k: .5, pulse: .1, c: [[41, 48, 57, 60], [38, 45, 57, 62], [34, 46, 53, 62], [36, 48, 55, 64]] },
-    heresy: { s: 10, k: .36, pulse: .14, c: [[38, 45, 53, 57], [34, 41, 50, 53], [31, 43, 46, 55], [33, 45, 49, 52]] },
-    siege: { s: 9, k: .3, pulse: .18, c: [[36, 43, 51, 55], [32, 44, 48, 51], [41, 44, 48, 56], [31, 43, 47, 50]] },
-    after: { s: 12, k: .5, c: [[45, 52, 57, 60], [41, 48, 57, 60], [36, 48, 55, 64], [40, 47, 55, 59]] },
-    now: { s: 11, k: .4, c: [[40, 47, 54, 59], [36, 43, 52, 59], [33, 45, 52, 60], [35, 47, 54, 57]] }
+  /* quiet music that writes itself. The tunes stand in data/tunes.js: slow chords, a small melody that comes and goes, a far rhythm, the air of the place */
+  let dest = null, air = null; const into = (bus, f) => { dest = bus; try { f(); } finally { dest = null; } }, fold = (n, lo) => { while (n < lo) n += 12; while (n >= lo + 12) n -= 12; return n; };
+  const step = (T, n) => { const S = SCALES[T.m], k = S.length; return T.r + S[(n % k + k) % k] + 12 * Math.floor(n / k); };
+  const chord = (T, i, up) => { if (T.c) return T.c[i % T.c.length].map(n => n + up); const d = T.p[i % T.p.length], q = SCALES[T.m].length === 7 ? [4, 2, 6] : [3, 1, 4]; return [fold(step(T, d) + up, 31), ...(T.thin ? [fold(step(T, d + q[0]) + up, 43)] : [fold(step(T, d + q[0]) + up, 43), fold(step(T, d + q[1]) + up, 50), fold(step(T, d + q[2]) + up, 55)])]; };
+  /* one note of a melody. Every voice begins softly */
+  const wood = (f, t, d, g, a, lp, type, vib = 0) => { const at = ctx.currentTime + t, o = ctx.createOscillator(), v = env(g, a, d, at), l = ctx.createBiquadFilter(); shape(o, type); o.frequency.value = f; l.frequency.value = lp; l.Q.value = .3; if (vib) { const w = ctx.createOscillator(), wg = ctx.createGain(); w.frequency.value = 4.6; wg.gain.setValueAtTime(0, at); wg.gain.linearRampToValueAtTime(vib, at + d * .5); w.connect(wg); wg.connect(o.detune); w.start(at); w.stop(at + d + .4); } o.connect(l); l.connect(v); send(v, .35); o.start(at); o.stop(at + d + .4); };
+  const VOICE = {
+    piano(n, t, g = 1) { const f = N(n); wood(f, t, 3.4, .036 * g, .016, 2400, 'sine'); wood(f * 2, t, 1.7, .006 * g, .016, 2600, 'sine'); },
+    harp(n, t, g = 1) { const f = N(n); wood(f, t, 1.8, .034 * g, .012, 1500, 'triangle'); wood(f * 2, t, .9, .005 * g, .012, 2400, 'sine'); },
+    flute(n, t, g = 1) { const f = N(n); wood(f, t, 1.9, .03 * g, .16, 1800, 'sine', 9); wood(f * 2, t, 1.5, .0035 * g, .2, 2400, 'sine', 9); },
+    low(n, t, g = 1) { wood(N(n - 12), t, 3.4, .046 * g, .34, 520, 'sawtooth', 6); },
+    horn(n, t, g = 1) { wood(N(n - 12), t, 3, .036 * g, .22, 760, 'sawtooth', 4); wood(N(n - 24), t, 3, .02 * g, .26, 500, 'sawtooth'); },
+    choir(n, t, g = 1) { const f = N(n); for (const x of [.996, 1.004]) wood(f * x, t, 4.4, .017 * g, .8, 900, 'sawtooth', 7); },
+    glass(n, t, g = 1) { const f = N(n > 72 ? n - 12 : n) * 2; wood(f, t, 3.6, .012 * g, .03, 2600, 'sine'); wood(f / 2, t, 2.6, .012 * g, .03, 2000, 'sine'); },
+    echo(n, t, g = 1) { [0, .55, 1.1].forEach((x, i) => VOICE.harp(n, t + x, g * [1, .5, .22][i])); }
+  };
+  const taps = (L, f, g, d = .5) => L.forEach(([t, k]) => tone(f, { t, to: f * .6, d, g: g * k, a: .016, rev: .4 }));
+  /* far rhythms. S: seconds of this chord */
+  const BEAT = { far: (t, S) => taps([[t, 1], [t + S / 2, .7]], 62, .11, .8), march: (t, S) => { for (let i = 0; i < 4; i++) taps([[t + i * S / 4, i % 2 ? .55 : 1]], 66, .1, .6); }, engine: (t, S) => { for (let i = 0; i < S / 1.5 - 1; i++) { taps([[t + i * 1.5, i % 3 ? .5 : 1]], 52, .085, .5); noise({ t: t + i * 1.5 + .05, d: .2, g: .008, f: 420, to: 200, a: .03 }); } }, heart: (t, S) => { for (let i = 0; i < S / 1.15 - 1; i++) taps([[t + i * 1.15, 1], [t + i * 1.15 + .24, .6]], 54, .09, .36); }, drums: (t, S) => { for (let i = 0; i < 2; i++) taps([[t + i * S / 2, 1], [t + i * S / 2 + .5, .5], [t + i * S / 2 + 1.5, .7]], 74, .095, .5); }, hoof: (t, S) => { for (let i = 0; i < S / 1.6 - 2; i++) taps([[t + i * 1.6, .8], [t + i * 1.6 + .22, .5], [t + i * 1.6 + .44, .65]], 96, .03, .16); } };
+  /* something that you hear now and then */
+  const ding = (n, t, g, d = 4) => { const f = N(n); [[1, 1, d], [2, .22, d * .5], [3.01, .07, d * .25]].forEach(([m, k, x]) => tone(f * m, { t, d: x, g: g * k, a: .02, rev: .9 })); };
+  const CALL = {
+    howl(t) { for (const [x, m, g] of [[0, 1, 1], [1.5, .84, .7]]) { tone(196 * m, { t: t + x, to: 294 * m, d: 1.5, g: .02 * g, a: .5, rev: .9 }); tone(294 * m, { t: t + x + 1.1, to: 233 * m, d: 2.6, g: .022 * g, a: .5, rev: .9 }); } },
+    owl(t) { tone(370, { t, to: 349, d: .4, g: .018, a: .07, rev: .8 }); tone(349, { t: t + .7, to: 330, d: 1, g: .02, a: .09, rev: .8 }); },
+    bell(t) { ding(50, t, .035, 6); }, star(t, n) { ding(n + 24, t, .008, 4); }, glass(t, n, T, up) { [0, 1, 2, 4].forEach((d, i) => ding(fold(step(T, d) + up, 72), t + i * .34, .007, 2.6)); },
+    iron(t) { [0, 1.3, 2.6].forEach((x, i) => { ding(43, t + x, .02 - i * .004, 1.6); noise({ t: t + x, d: .5, g: .02, f: 300, to: 120, a: .02 }); }); }, anvil(t) { [0, .55, 1.65].forEach((x, i) => { ding(67, t + x, [.013, .009, .013][i], 1.2); taps([[t + x, .5]], 80, .06, .3); }); },
+    angels(t, n) { for (const x of [0, 4, 7]) VOICE.choir(fold(n, 62) + x, t + x * .16, .5); }, chant(t, n) { [0, 1, 0].forEach((x, i) => { VOICE.low(fold(n, 48) + x, t + i * 2.2, .7); VOICE.choir(fold(n, 48) + 7, t + i * 2.2, .5); }); },
+    horn(t, n) { [0, 7, 12].forEach((x, i) => VOICE.horn(fold(n, 53) + x, t + i * .9, .55)); }, foghorn(t) { tone(82, { t, to: 78, d: 4.6, g: .05, a: 1.1, type: 'sawtooth', lp: 420, rev: .9 }); },
+    drum(t) { taps([[t, 1], [t + .45, .6], [t + .9, 1.1]], 70, .1, .7); }, heart(t) { for (let i = 0; i < 3; i++) taps([[t + i * 1.2, 1], [t + i * 1.2 + .26, .6]], 54, .085, .36); }, wing(t) { [0, .5, .95, 1.35].forEach((x, i) => noise({ t: t + x, d: .42, a: .16, g: .03 - i * .005, type: 'bandpass', f: 420, to: 260, q: .7, rev: .7 })); },
+    echo(t, n) { VOICE.echo(fold(n, 62) + 5, t, .6); }, boom(t) { noise({ t, d: 3, a: .12, g: .07, f: 320, to: 70, rev: .8 }); tone(50, { t, to: 34, d: 2.2, a: .06, g: .05, rev: .6 }); }, page(t) { noise({ t, d: .5, a: .16, g: .016, type: 'bandpass', f: 700, to: 1100, q: .6, rev: .5 }); }
   };
   const bar = () => {
-    const T = TUNES[tune.name], c = T.c[tune.i++ % T.c.length], b = tune.bus, t = Math.max(0, tune.next - ctx.currentTime); tune.next = ctx.currentTime + t + T.s;
-    c.forEach((n, i) => pad(n, t + i * .35, T.s * 1.42, (i ? .034 : .05) * (n > 58 ? .75 : 1), b, 480 + i * 60)); const up = c.filter(n => n > 48);
-    for (let x = rnd(1.4, 3.2); x < T.s - .6; x += rnd(1.3, 3.4)) if (Math.random() < T.k) { const n = up[Math.random() * up.length | 0] + (Math.random() < .55 ? 12 : 0), f = N(n), at = ctx.currentTime + t + x; for (const [m, k, d] of [[1, 1, 3.6], [2, .16, 1.8]]) { const o = ctx.createOscillator(), v = env(.036 * k * rnd(.6, 1), .018, d, at); o.frequency.value = f * m; o.connect(v); v.connect(b); o.start(at); o.stop(at + d + .4); } }
-    if (T.pulse) for (const x of [0, T.s / 2]) { const o = ctx.createOscillator(), at = ctx.currentTime + t + x, v = env(T.pulse, .02, .9, at); o.frequency.setValueAtTime(64, at); o.frequency.exponentialRampToValueAtTime(40, at + .6); o.connect(v); v.connect(b); o.start(at); o.stop(at + 1.3); }
+    const T = TUNES[tune.name], c = chord(T, tune.i, tune.up), b = tune.bus, t = Math.max(0, tune.next - ctx.currentTime), n0 = tune.i++; tune.next = ctx.currentTime + t + T.s;
+    c.forEach((n, i) => pad(n, t + i * .35, T.s * 1.42, (i ? .034 : .05) * (n > 58 ? .75 : 1), b, 480 + i * 60));
+    into(b, () => {
+      const up = c.filter(n => n > 48), sing = T.mel && (n0 % 4 === 0 || Math.random() < .5); if (sing) { const d0 = T.c ? 0 : T.p[n0 % T.p.length], base = T.c ? 0 : fold(step(T, d0 + T.mel[0][1]) + tune.up, 60) - step(T, d0 + T.mel[0][1]) - tune.up; for (const [x, d] of T.mel) if (Math.random() < .92) VOICE[T.v || 'piano'](T.c ? (d < up.length ? up[(d + up.length) % up.length] : up[d % up.length] + 12) : step(T, d0 + d) + tune.up + base, t + x + rnd(0, .05), rnd(.75, 1)); }
+      else if (up.length) for (let x = rnd(1.4, 3.2); x < T.s - .6; x += rnd(1.3, 3.4)) if (Math.random() < (T.k ?? .34)) VOICE.piano(up[Math.random() * up.length | 0] + (Math.random() < .55 ? 12 : 0), t + x, rnd(.6, 1));
+      if (T.beat) BEAT[T.beat](t, T.s); if (T.call && n0 && n0 >= tune.call) { tune.call = n0 + 2 + (Math.random() * 3 | 0); CALL[T.call](t + rnd(.5, T.s * .5), c[0], T, tune.up); }
+    });
   };
-  const music = (name, fade = 2.5) => {
-    if (!ctx) return; if (tune && tune.name === name) return; const at = ctx.currentTime; if (tune) { const b = tune.bus; b.gain.cancelScheduledValues(at); b.gain.setValueAtTime(b.gain.value, at); b.gain.linearRampToValueAtTime(.0001, at + fade); setTimeout(() => b.disconnect(), fade * 1000 + 300); } clearInterval(timer); tune = null; if (!name || !TUNES[name]) return;
-    const bus = ctx.createGain(); bus.gain.setValueAtTime(.0001, at); bus.gain.linearRampToValueAtTime(1, at + 3); bus.connect(mus); tune = { name, bus, i: 0, next: at + .15 }; bar(); timer = setInterval(() => { if (tune && ctx.state === 'running' && tune.next - ctx.currentTime < 2.5) bar(); }, 500);
+  /* the air of a place: noise like wind, rain or a fire, and it always moves a little. [filter, Hz, narrow, loud, speed of the movement, how much] */
+  const AIRS = { wind: [['bandpass', 330, .7, .085, .09, .6], ['bandpass', 640, 1, .02, .06, .8]], snow: [['bandpass', 420, .9, .075, .07, .75], ['bandpass', 820, 1.2, .022, .11, .9]], grass: [['bandpass', 760, .5, .03, .16, .7], ['bandpass', 260, .5, .04, .07, .5]], rain: [['bandpass', 1500, .4, .03, .05, .2], ['lowpass', 480, .3, .035, .08, .3]], sea: [['lowpass', 420, .4, .1, .1, .85], ['bandpass', 950, .5, .02, .1, .95]], fire: [['lowpass', 320, .5, .075, .42, .35], ['bandpass', 900, .7, .012, 1.3, .7]], hum: [['lowpass', 150, .6, .09, .13, .25]], cave: [['bandpass', 190, 1, .075, .05, .5]], fog: [['lowpass', 250, .4, .085, .05, .5]], sand: [['bandpass', 900, .6, .022, .11, .8], ['bandpass', 300, .6, .055, .08, .6]], ash: [['bandpass', 480, .6, .035, .08, .6], ['lowpass', 180, .5, .06, .05, .4]], storm: [['lowpass', 170, .5, .13, .13, .6], ['bandpass', 520, .5, .032, .09, .7]], void: [['bandpass', 150, 1.6, .06, .04, .5]], warp: [['bandpass', 310, 2.6, .075, .07, .7], ['bandpass', 620, 3, .02, .11, .9]], forest: [['bandpass', 520, .5, .035, .1, .6], ['bandpass', 1300, .6, .008, .17, .8]] };
+  const HUM = { hum: [55, 110.5], warp: [73.4, 77.8], void: [41.2, 61.8] };
+  const breathe = (name, fade = 3) => {
+    if (!ctx || air?.name === name) return; const at = ctx.currentTime; if (air) { const o = air; o.v.gain.cancelScheduledValues(at); o.v.gain.setValueAtTime(o.v.gain.value, at); o.v.gain.linearRampToValueAtTime(.0001, at + fade); o.ns.forEach(n => n.stop(at + fade + .1)); setTimeout(() => o.v.disconnect(), fade * 1000 + 400); } air = null; if (!AIRS[name]) return;
+    const v = ctx.createGain(), ns = []; v.gain.setValueAtTime(.0001, at); v.gain.linearRampToValueAtTime(1, at + fade); v.connect(mus);
+    for (const [type, f, q, g, sp, much] of AIRS[name]) { const b = ctx.createBufferSource(), l = ctx.createBiquadFilter(), m = ctx.createGain(), w = ctx.createOscillator(), wg = ctx.createGain(); b.buffer = nb; b.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; m.gain.value = g; w.frequency.value = sp * rnd(.85, 1.15); wg.gain.value = g * much * .8; w.connect(wg); wg.connect(m.gain); b.connect(l); l.connect(m); m.connect(v); b.start(at, Math.random() * 3); w.start(at); ns.push(b, w); }
+    (HUM[name] || []).forEach((f, i) => { const o = ctx.createOscillator(), m = ctx.createGain(); o.frequency.value = f; m.gain.value = i ? .008 : .014; o.connect(m); m.connect(v); o.start(at); ns.push(o); }); air = { name, v, ns };
+  };
+  /* up: the same tune, some half tones higher or lower, so that two pages do not sound the same */
+  const music = (name, fade = 2.5, o = {}) => {
+    if (!ctx) return; const T = name && TUNES[name], up = o.up || 0; breathe(T ? o.air || T.air || '' : '', Math.max(1, fade)); if (tune && T && tune.name === name && tune.up === up) return; const at = ctx.currentTime; if (tune) { const b = tune.bus; b.gain.cancelScheduledValues(at); b.gain.setValueAtTime(b.gain.value, at); b.gain.linearRampToValueAtTime(.0001, at + fade); setTimeout(() => b.disconnect(), fade * 1000 + 300); } clearInterval(timer); tune = null; if (!T) return;
+    const bus = ctx.createGain(); bus.gain.setValueAtTime(.0001, at); bus.gain.linearRampToValueAtTime(T.g || 1, at + 3); bus.connect(mus); tune = { name, up, bus, i: 0, call: 1, next: at + .15 }; bar(); timer = setInterval(() => { if (tune && ctx.state === 'running' && tune.next - ctx.currentTime < 2.5) bar(); }, 500);
   };
   /* one soft sound that fits a moment of the story */
   const moment = text => { if (!ctx || !on) return; const t = String(text).toLowerCase(), later = (d, f) => setTimeout(f, d * 1000); S.page(); later(.25, () => /bomb|burn|fire|explo|destroy|ash/.test(t) ? S.boom(.26) : /throne|crown|warmaster|emperor is|father/.test(t) ? S.choir([50, 57, 62], 4, .05) : /warp|daemon|chaos|gods/.test(t) ? S.choir([45, 46, 52], 4, .045) : /war|battle|fight|attack|siege|kill|dies|death|duel/.test(t) ? (S.drum(.4), later(.55, () => S.drum(.3))) : /ship|fleet|fly|flies|travel/.test(t) ? S.whoosh(1.7, .15) : S.bell(62, .1)); };
   const set = v => { on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch {} if (out) { const at = ctx.currentTime; out.gain.cancelScheduledValues(at); out.gain.setValueAtTime(Math.max(.0001, out.gain.value), at); out.gain.linearRampToValueAtTime(v ? LOUD : .0001, at + .35); } if (v && ctx) ctx.resume(); };
   document.addEventListener('visibilitychange', () => { if (!ctx || !tune) return; document.hidden ? ctx.suspend() : ctx.resume(); });
-  return { init, bed, hush, tone, noise, ...S, moment, music, set, get on() { return on; }, get tune() { return tune?.name || ''; }, pause: () => { if (!tune) ctx?.suspend(); }, resume: () => ctx?.resume(), get ctx() { return ctx; }, get out() { return out; } };
+  return { init, bed, hush, tone, noise, ...S, moment, music, set, bar, _next: () => tune ? tune.next : 1e9, get on() { return on; }, get tune() { return tune?.name || ''; }, get air() { return air?.name || ''; }, pause: () => { if (!tune) ctx?.suspend(); }, resume: () => ctx?.resume(), get ctx() { return ctx; }, get out() { return out; } };
 })();
