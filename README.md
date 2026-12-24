@@ -51,7 +51,7 @@ There is nothing to install or build. Open `index.html` in a browser.
 
 ## License
 
-This project is licensed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**. See [`LICENSE`](LICENSE) for details.
+This project is licensed under **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)**. You may share it unchanged, for free and with credit. You may not share changed versions. See [`LICENSE`](LICENSE) for details.
 
 ## Please note
 
