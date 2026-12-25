@@ -502,3 +502,14 @@ footer{padding-bottom:96px}
 @media(max-width:899px){.mapsec{display:flex;flex-direction:column}.mapgrid{display:contents}.mapsec>*,#mp-box,#mp-info{min-width:0;max-width:100%}#mp-box{width:100%}.timeb{order:1}#mp-info{order:2}.mapsec>.wrap:last-child{order:3}.mapsec.timing #mp-info:not(.on){display:none}}
 @media(max-width:899px){.timeb{width:100%}}@media(max-width:760px){.timec{grid-template-columns:auto auto auto minmax(0,1fr)}}
 #cuphome{min-height:312px}
+/* English or Russian */
+#lang{display:inline-flex;flex:none;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)}#lang button{min-width:42px;min-height:44px;padding:0 9px;background:none;border:0;font:700 17px/1 var(--c);letter-spacing:.03em;color:var(--dim);cursor:pointer}#lang button:hover{color:var(--ink);background:#ffffff14}#lang button[aria-pressed=true]{background:var(--ac);color:#120c0a;cursor:default}
+@media(max-width:1239px){#lang{margin-block:7px}}@media(max-width:699px){#lang{margin-block:4px}#lang button{min-width:36px;min-height:42px;padding:0 6px;font-size:16px}}.boot body{visibility:hidden}
+@media(max-width:520px){#top .logo{width:106px;font-size:14.5px}#top .wrap{gap:0 7px}#lang button{min-width:30px;padding:0 4px;font-size:15px}#open-find{padding:0 8px;min-width:0}#my{padding:0 9px}}
+/* Russian words are longer than English ones */
+html[lang=ru] #top .logo{font-size:14px}html[lang=ru] h1,html[lang=ru] h2,html[lang=ru] h3{hyphens:manual;overflow-wrap:break-word}
+@media(min-width:1240px) and (max-width:1330px){html[lang=ru] #top nav a:not(.t){padding-inline:4px;font-size:16.5px}html[lang=ru] #top .wrap{gap:8px}html[lang=ru] #top nav a.t{padding-inline:9px}}
+.pager a{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){html[lang=ru] .seg.atabs button{flex:0 0 auto;border-left:1px solid var(--ac)}html[lang=ru] .pager a{hyphens:auto;font-size:18px}}
+html[lang=ru] .novels .key b::after{content:"Главная книга"}html[lang=ru] .afold>summary::after{content:"Открыть"}html[lang=ru] .afold[open]>summary::after{content:"Закрыть"}
+@media(max-width:520px){html[lang=ru] .sh-ctl button{padding-inline:2px;font-size:15px;letter-spacing:0}}@media(max-width:380px){html[lang=ru] .sh-ctl button{font-size:13.5px}}
+@media(min-width:1240px) and (max-width:1270px){html[lang=en] #top nav a:not(.t){padding-inline:6px}}

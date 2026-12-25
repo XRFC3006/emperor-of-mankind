@@ -7,6 +7,7 @@
 <meta name="description" content="The whole history of the Emperor of Mankind, his twenty sons and their Legions, and a hard test in five chapters: who are you really? An unofficial Warhammer 40,000 fan archive.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://xrfc3006.github.io/emperor-of-mankind/">
+<link rel="alternate" hreflang="en" href="https://xrfc3006.github.io/emperor-of-mankind/"><link rel="alternate" hreflang="ru" href="https://xrfc3006.github.io/emperor-of-mankind/?lang=ru"><link rel="alternate" hreflang="x-default" href="https://xrfc3006.github.io/emperor-of-mankind/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Emperor of Mankind">
 <meta property="og:description" content="The whole history of the Emperor and his twenty sons, and a hard test in five chapters: who are you really?">
@@ -16,11 +17,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23120c06'/%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10L3 16l10-3z' fill='%23ffcf7a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<script>
+/* English or Russian: what the address says (?lang=ru), then what the visitor has chosen, then the language of the browser */
+const LANG = (() => {
+  const q = /[?&]lang=(en|ru)\b/.exec(location.search); let l = q ? q[1] : '';
+  try { if (l) localStorage.setItem('emperor-lang', l); else l = localStorage.getItem('emperor-lang'); } catch { }
+  return l === 'en' || l === 'ru' ? l : /^ru/i.test(navigator.languages?.[0] || navigator.language || '') ? 'ru' : 'en';
+})();
+if (LANG === 'ru') { const d = document.documentElement, l = document.createElement('link'); d.lang = 'ru'; d.classList.add('boot'); document.querySelector('link[rel=canonical]').href += '?lang=ru'; setTimeout(() => d.classList.remove('boot'), 4000); l.rel = 'stylesheet'; l.href = 'css/fonts-ru.css'; document.head.append(l); }
+</script>
 </head>
 <body>
 <div id="top"><div class="wrap"><a class="logo" href="#home">The Emperor of Mankind</a>
 <button id="open-find" type="button" aria-label="Search the site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span><span class="more">people, battles, books</span></button>
 <a id="my" href="#saved" aria-label="My saved pages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg><b></b></a>
+<div id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button></div>
 <nav class="scroll" aria-label="Main"><a href="#emperor">Emperor</a><a href="#chronicle">Chronicle</a><a href="#heresy">Heresy</a><a href="#map">Map</a><a href="#primarchs">Primarchs</a><a href="#legions">Legions</a><a href="#people">People</a><a href="#arena">Arena</a><a href="#debates">Debates</a><a href="#library">Library</a><a class="t" href="#test">Take the test</a></nav></div></div>
 <main id="view"><h1 class="wrap" style="padding-block:20vh">The Emperor of Mankind</h1></main>
 <button id="starf" type="button" data-star="home" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg></button>
@@ -38,7 +49,7 @@
 <dialog id="show" aria-label="The Emperor's story, with moving pictures and sound">
 <div class="sh-stage" aria-hidden="true"><canvas id="sh-sky"></canvas><canvas id="sh-mid"></canvas><canvas id="sh-front"></canvas><i id="sh-dark"></i><canvas id="sh-fx"></canvas><i id="sh-shade"></i><div id="sh-slam"></div><i id="sh-flash"></i></div>
 <p id="sh-title"></p><p id="sh-line" aria-live="polite"></p>
-<div id="sh-start"><div><h2>The story of the Emperor</h2><p>Sixteen scenes, about four minutes. Turn the sound up and dim the lights.</p><p class="warn">There are flashes of light and loud moments. If flashing light is a problem for you, press “Soft light” first.</p><div class="btns"><button id="sh-loud" class="btn on" type="button">Play with sound</button><button id="sh-quiet" class="btn alt2" type="button">Play without sound</button></div></div></div>
+<div id="sh-start"><div><h2>The story of the Emperor</h2><p>Sixteen scenes, about four minutes. Turn the sound up and dim the lights.</p><p class="warn">There are flashes of light and loud moments. If flashing light is a problem for you, first press “Full light” and it turns soft.</p><div class="btns"><button id="sh-loud" class="btn on" type="button">Play with sound</button><button id="sh-quiet" class="btn alt2" type="button">Play without sound</button></div></div></div>
 <div id="sh-end"><div class="btns"><button id="sh-read" class="btn on" type="button">Read the full story</button><button id="sh-test" class="btn alt2" type="button">Who would you be?</button><button id="sh-again" class="btn alt2" type="button">Play again</button></div></div>
 <div id="fg-hud"><div><b id="fg-an"></b><u><i id="fg-ah"></i></u><u class="ft"><i id="dl-af"></i><em>Balance</em></u><u class="br"><i id="dl-ab"></i><em>Breath</em></u></div><div><b id="fg-bn"></b><u><i id="fg-bh"></i></u><u class="ft"><i id="dl-bf"></i><em>Balance</em></u><span id="dl-eye"><svg viewBox="0 0 40 24" aria-hidden="true"><path class="lid" d="M2 12Q20 -6 38 12Q20 30 2 12Z"/><circle cx="20" cy="12" r="6"/></svg><em>He reads you</em></span></div></div>
 <div id="dl-next" aria-hidden="true"></div>
@@ -49,58 +60,20 @@
 <div id="sh-held" role="dialog" aria-label="Paused" hidden><div><h2>Paused</h2><p></p><button class="btn on" type="button">Go on</button><p class="dim">Click anywhere, or press any key. In a fight, P makes a pause.</p></div></div>
 <div class="sh-ctl"><button id="sh-prev" type="button">Back</button><button id="sh-play" type="button">Pause</button><button id="sh-next" type="button">Next</button><span id="sh-n"></span><button id="sh-snd" type="button">Sound on</button><button id="sh-soft" type="button">Full light</button><button id="sh-close" type="button">Close</button></div>
 <div class="sh-pr"><i id="sh-bar"></i></div></dialog>
-<script src="data/tunes.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/scenes.js"></script>
-<script src="data/legions.js"></script>
-<script src="data/primarchs.js"></script>
-<script src="data/story.js"></script>
-<script src="data/more.js"></script>
-<script src="data/people.js"></script>
-<script src="data/people2.js"></script>
-<script src="data/emperor.js"></script>
-<script src="data/words.js"></script>
-<script src="data/fights.js"></script>
-<script src="data/duel.js"></script>
-<script src="data/father.js"></script>
-<script src="data/ground.js"></script>
-<script src="data/worlds.js"></script>
-<script src="data/planets1.js"></script>
-<script src="data/planets2.js"></script>
-<script src="data/ties.js"></script>
-<script src="data/site.js"></script>
-<script src="data/test.js"></script>
-<script src="data/pictures.js"></script>
-<script src="data/mirror.js"></script>
-<script src="js/test.js"></script>
-<script src="js/globe.js"></script>
-<script src="js/ties.js"></script>
-<script src="js/map.js"></script>
-<script src="js/duel.js"></script>
-<script src="js/arena.js"></script>
-<script src="js/talk.js"></script>
-<script src="data/debates.js"></script>
-<script src="data/heresy.js"></script>
-<script src="data/library.js"></script>
-<script src="data/deep1.js"></script>
-<script src="data/deep2.js"></script>
-<script src="data/deep3.js"></script>
-<script src="data/arsenal.js"></script>
-<script src="data/shelf1.js"></script>
-<script src="data/shelf2.js"></script>
-<script src="data/sources.js"></script>
-<script src="js/social.js"></script>
-<script src="js/heresy.js"></script>
-<script src="js/library.js"></script>
-<script src="js/deeds.js"></script>
-<script src="js/marks.js"></script>
-<script src="js/vote.js"></script>
-<script src="data/cites.js"></script>
-<script src="js/guide.js"></script>
-<script src="data/eras.js"></script>
-<script src="js/time.js"></script>
-<script src="js/app.js"></script>
-<script src="js/show.js"></script>
-<script src="js/glimpse.js"></script>
+<script>
+/* all parts of the site in their order. A star means that there is a Russian version of it in the folder ru/, made by setup/ru/make-ru.js */
+const FILES = 'data/tunes js/sound* js/scenes data/legions* data/primarchs* data/story* data/more* data/people* data/people2* data/emperor* data/words* data/fights* data/duel* data/father* data/ground* data/worlds* data/planets1* data/planets2* data/ties* data/site* data/test* data/pictures* data/mirror* js/test* js/globe js/ties* js/map* js/duel js/arena* js/talk* data/debates* data/heresy* data/library* data/deep1* data/deep2* data/deep3* data/arsenal* data/shelf1* data/shelf2* data/sources* js/social* js/heresy* js/library* js/deeds* js/marks* js/vote* data/cites* js/guide* data/eras* js/time* js/app* js/show* js/glimpse*';
+for (const f of [...(LANG === 'ru' ? ['js/lang*'] : []), ...FILES.split(' ')]) { const s = document.createElement('script'); s.async = false; s.src = (LANG === 'ru' && f.endsWith('*') ? 'ru/' : '') + f.replace('*', '') + '.js'; document.body.append(s); }
+/* EN | RU at the top. The choice stays in this browser, and you stay on the same page */
+for (const b of document.querySelectorAll('#lang button')) {
+  b.setAttribute('aria-pressed', b.dataset.lang === LANG);
+  b.addEventListener('click', () => {
+    const to = b.dataset.lang, u = new URL(location.href); let kept = false; if (to === LANG) return;
+    try { localStorage.setItem('emperor-lang', to); kept = localStorage.getItem('emperor-lang') === to; } catch { }
+    if (kept && !u.searchParams.has('lang')) return location.reload();
+    if (kept) u.searchParams.delete('lang'); else u.searchParams.set('lang', to); location.replace(u);
+  });
+}
+</script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+/* How the texts speak about a world, in all cases. Used to find people, battles and events that belong to it */
+const b = '(?:^|[^А-ЯЁа-яё])', w = x => new RegExp(b + '(?:' + x + ')');
+module.exports = Object.fromEntries(Object.entries({
+  terra: w('Терр(?:а|ы|е|у|ой)(?![а-яё])|Дворц|Дворец'), luna: w('Лун(?:а|ы|е|у|ой)(?![а-яё])'), mars: w('Марс(?:а|у|е|ом)?(?![а-яё])'), titan: w('Титан(?:а|у|е|ом)?(?![а-яё])'), caliban: w('Калибан'), chemos: w('Кемос'), olympia: w('Олимпи'), chogoris: w('Чогорис'), fenris: w('Фенрис'), inwit: w('Инвит'), nostramo: w('Нострамо'), baal: w('Ваал'),
+  medusa: w('Медуз(?:а|ы|е|у|ой)(?![а-яё])'), nuceria: w('Нуцери'), macragge: w('Макрагг(?:а|у|е|ом)?(?![а-яё])'), barbarus: w('Барбарус'), prospero: w('Просперо'), cthonia: w('Хтони'), colchis: w('Колхид'), nocturne: w('Ноктюрн'), deliverance: w('Освобождени[а-яё]+(?! Терры)|Лике[йяею]'), eye: w('Ок(?:о|а|у|е|ом)(?: Ужаса)?(?![а-яё])'), plague: w('Чумн(?:ая|ой|ую) Планет'),
+  medrengard: w('Медренгард'), sicarus: w('Сикарус'), sorcerers: w('Планет(?:а|ы|е|у|ой) Колдунов'), cadia: w('Кади'), molech: w('Молех'), davin: w('Давин'), isstvan3: w('Исстван(?:а|у|е|ом)? III'), isstvan5: w('Исстван(?:а|у|е|ом)? V(?!I)'), nikaea: w('Нике[яиейю]'), ullanor: w('Улланор|Армагеддон'), calth: w('Калт(?:а|у|е|ом)?(?![а-яё])'), sotha: w('Сот(?:а|ы|е|у|ой)(?![а-яё])'),
+  signus: w('Сигнус'), betagarmon: w('Бета-Гармон'), khur: w('Кхур(?:а|у|е|ом)?(?![а-яё])'), tsagualsa: w('Тса’Гуальс'), thessala: w('Фессал'), necromunda: w('Некромунд'), krieg: w('Криг(?:а|у|е|ом)?(?![а-яё])'), catachan: w('Катачан'), valhalla: w('Вальхалл'), tallarn: w('Талларн'), vostroya: w('Востро'), ophelia: w('Офели'), maelstrom: w('Мальстрём'),
+  rift: w('Велик(?:ий|ого|ому|им|ом) Разлом|Цикатрикс'), vigilus: w('Вигилус'), hadex: w('Хадекс'), tau: w('Т’ау')
+}));

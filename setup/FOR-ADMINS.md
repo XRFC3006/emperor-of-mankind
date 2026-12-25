@@ -25,7 +25,7 @@ Nobody needs an account to vote. Every answer has its own number at the same fre
 
 ## The pages for Google
 
-Search machines cannot read the addresses with `#`. That is why the folder `read/` holds a simple copy of every page, and `sitemap.xml` lists them all. The copies do not change by themselves. After you have changed texts, make them again with `python3 setup/make-pages.py` (it needs Python, Playwright, Pillow and Google Chrome).
+Search machines cannot read the addresses with `#`. That is why the folder `read/` holds a simple copy of every page, and `sitemap.xml` lists them all. The Russian copies are in `read/ru/`. The copies do not change by themselves. After you have changed texts, make them again with `python3 setup/make-pages.py` (it needs Python, Playwright, Pillow and Google Chrome).
 
 To tell Google about the site, open [Search Console](https://search.google.com/search-console), add the address of the site, prove that it is yours, and send in `sitemap.xml`.
 
@@ -33,9 +33,20 @@ To tell Google about the site, open [Search Console](https://search.google.com/s
 
 That would need a small database. It is not switched on. See `COMMENTS.md`.
 
+## The Russian site
+
+The switch EN | RU at the top of every page chooses the language, and the browser remembers it. Somebody with a Russian browser sees Russian the first time. Votes, comments and visits are shared by both languages.
+
+- A link that always opens in Russian: `https://xrfc3006.github.io/emperor-of-mankind/ru/`, or add `?lang=ru` before the `#` of any link
+- **A Russian word is wrong?** Open `setup/ru/dictionary.json`, search for the Russian text, correct it, and make the Russian site again: `node setup/ru/make-ru.js`. Never change anything in `ru/js/` or `ru/data/` by hand, because that command writes these files new
+- **You changed an English text?** The Russian site keeps the old text until you run the same command. It tells you which new texts have no Russian yet. Add them to `dictionary.json` and run it again
+- The command needs [Node.js](https://nodejs.org), and one time `npm install` in the folder `setup/ru`
+- `setup/ru/patches.js` holds the few places where the program itself has to work differently in Russian, `setup/ru/lang.js` the names, the word endings and the search
+- Titles of books without a Russian edition that we are sure of stay in English on purpose
+
 ## How to change it
 
-There is nothing to install or build. Open `index.html` in a browser.
+For English there is nothing to install or build. Open `index.html` in a browser.
 
 - `data/` holds all the text: `emperor.js`, `story.js`, `words.js`, `primarchs.js`, `legions.js`, `people.js`, `more.js` (more events), `fights.js`, `duel.js`, `worlds.js`, `planets1.js` and `planets2.js` (the long texts of the worlds), `ties.js` (what connects the worlds), `heresy.js`, `library.js` with `deep1.js` to `deep3.js` (the long texts of the library), `sources.js` (books, games and links), `people2.js`, `tunes.js` (the music of each page), `debates.js`, and the test in `mirror.js`, `test.js` and `pictures.js`
 - `data/arsenal.js` holds the big arsenal, `data/shelf1.js` and `data/shelf2.js` the pages of the books, games and videos, `data/people2.js` more people, `data/father.js` the Emperor in the arena, `data/ground.js` the 26 places where they fight, with the rule of each place and who is at home there
@@ -48,4 +59,4 @@ There is nothing to install or build. Open `index.html` in a browser.
 - `js/show.js` runs the show, `js/duel.js` holds the rules of the duel, `js/arena.js` draws the fights, `js/glimpse.js` the scenes in the test, `js/sound.js` makes every sound and the quiet music live (there are no audio files)
 - `js/test.js` scores the personality test
 - `js/app.js` builds the pages
-- `css/` holds the look and the fonts (Cinzel and Barlow, both under the SIL Open Font License)
+- `css/` holds the look and the fonts. English: Cinzel and Barlow. Russian (`fonts-ru.css`): Playfair Display SC, Sofia Sans and Sofia Sans Condensed. All are under the SIL Open Font License

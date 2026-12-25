@@ -4,9 +4,9 @@
 
 A fan site about the story of Warhammer 40,000: the Emperor, his twenty sons, and the war that broke everything.
 
-### [Open the site](https://xrfc3006.github.io/emperor-of-mankind/)
+### [Open the site](https://xrfc3006.github.io/emperor-of-mankind/) · [Открыть на русском](https://xrfc3006.github.io/emperor-of-mankind/ru/)
 
-You need no account and nothing to install.
+You need no account and nothing to install. The whole site is in English and in Russian: press **EN** or **RU** at the top.
 
 ## What can I do there?
 
@@ -28,6 +28,6 @@ Found a mistake? Have an idea? [Tell us on the site](https://xrfc3006.github.io/
 ## Good to know
 
 - This is an unofficial fan project. It is free, has no ads, and is not made or approved by Games Workshop, which owns Warhammer 40,000.
-- Most texts, pictures and the program were made with an AI, which can be wrong. The pages name books in which you can check them. [How this site is made](https://xrfc3006.github.io/emperor-of-mankind/#about)
+- Most texts, the Russian translation, the pictures and the program were made with an AI, which can be wrong. The pages name books in which you can check them. [How this site is made](https://xrfc3006.github.io/emperor-of-mankind/#about)
 - You may share it unchanged, for free and with credit ([CC BY-NC-ND 4.0](LICENSE)).
 - Admins find their notes in [setup/FOR-ADMINS.md](setup/FOR-ADMINS.md).
